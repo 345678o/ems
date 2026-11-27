@@ -195,7 +195,7 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
             <div className="lg:col-span-2 grid grid-cols-2 gap-4">
               <Card className="bg-neutral-800 border-neutral-700 p-4">
                 <h3 className="text-sm text-neutral-400 mb-1">
-                  Today's Registration
+                  Today&apos;s Registration
                 </h3>
                 <p className={`${anton.className} text-2xl text-white`}>0</p>
               </Card>
@@ -208,7 +208,9 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
                 </p>
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
-                <h3 className="text-sm text-neutral-400 mb-1">Today's Sale</h3>
+                <h3 className="text-sm text-neutral-400 mb-1">
+                  Today&apos;s Sale
+                </h3>
                 <p className={`${anton.className} text-2xl text-white`}>
                   {formatCurrency(0)}
                 </p>
@@ -221,7 +223,7 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
                 <h3 className="text-sm text-neutral-400 mb-1">
-                  Today's Refunds
+                  Today&apos;s Refunds
                 </h3>
                 <p className={`${anton.className} text-2xl text-white`}>
                   {formatCurrency(0)}

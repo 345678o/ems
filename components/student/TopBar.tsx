@@ -8,7 +8,6 @@ import {
   Award,
   Bell,
   CalendarCheck,
-  LayoutDashboard,
   LogIn,
   LogOut,
   Search,

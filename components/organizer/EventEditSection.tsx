@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { AlertCircle, CheckCircle2, ImagePlus, Loader2 } from "lucide-react";
 import logger from "@/lib/logger";
 import { supabase } from "@/lib/supabase/browserClient";
@@ -142,12 +142,8 @@ export function EventEditSection({
   const [uploading, setUploading] = useState<string | null>(null);
   const info = useEventInfoData(event, onSaved);
 
-  // Fresh event from the server (after save) → reset the form.
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setForm(fromEvent(event));
-    setBanners(event.banners ?? {});
-  }, [event]);
+  // Keyed by event id in the workspace: a different event gets a fresh
+  // form; after a save the form already holds what was stored.
 
   const set =
     <K extends keyof Form>(k: K) =>

@@ -285,6 +285,8 @@ export function EnhancedEventCalendar({
   };
 
   useEffect(() => {
+    // Loads data on mount / filter change; state is set after the fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEvents();
   }, [selectedSemester, selectedClubId]);
 
@@ -309,6 +311,8 @@ export function EnhancedEventCalendar({
   };
 
   useEffect(() => {
+    // Loads data on mount / filter change; state is set after the fetch.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchClubs();
   }, []);
 

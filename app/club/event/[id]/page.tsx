@@ -188,7 +188,7 @@ export default function EventWorkspace() {
           <ParticipantsSection ledger={ledger} eventName={event.name} />
         )}
         {active === "event-info" && (
-          <EventEditSection event={event} onSaved={fetchEvent} />
+          <EventEditSection key={event.id} event={event} onSaved={fetchEvent} />
         )}
         {active === "after-event" && (
           <div className="og-glass overflow-hidden">
