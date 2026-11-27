@@ -157,7 +157,7 @@ export default function SocialStepCard({
           <Button
             onClick={() => completeStep(2)}
             disabled={!isActive || isSubmitting}
-            className="bg-orange-400 hover:bg-orange-500 disabled:opacity-50"
+            className="bg-violet-500 hover:bg-violet-600 disabled:opacity-50"
           >
             {isSubmitting ? "Saving..." : "Save Promotion Links"}
           </Button>

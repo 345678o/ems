@@ -62,12 +62,30 @@ const PASS_STYLES: Record<
   Participant["passType"],
   { badge: string; ring: string; bg: string }
 > = {
-  general: { badge: "bg-blue-600 text-white", ring: "ring-blue-500/40", bg: "bg-blue-500" },
-  vip: { badge: "bg-amber-600 text-white", ring: "ring-amber-500/40", bg: "bg-amber-500" },
-  premium: { badge: "bg-purple-600 text-white", ring: "ring-purple-500/40", bg: "bg-purple-500" },
+  general: {
+    badge: "bg-blue-600 text-white",
+    ring: "ring-blue-500/40",
+    bg: "bg-blue-500",
+  },
+  vip: {
+    badge: "bg-amber-600 text-white",
+    ring: "ring-amber-500/40",
+    bg: "bg-amber-500",
+  },
+  premium: {
+    badge: "bg-purple-600 text-white",
+    ring: "ring-purple-500/40",
+    bg: "bg-purple-500",
+  },
 };
 
-function InitialsAvatar({ name, passType }: { name: string; passType: Participant["passType"] }) {
+function InitialsAvatar({
+  name,
+  passType,
+}: {
+  name: string;
+  passType: Participant["passType"];
+}) {
   const style = PASS_STYLES[passType] ?? PASS_STYLES.general;
   return (
     <div
@@ -227,7 +245,8 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
   };
 
   const getPassTypeBadge = (passType: string) =>
-    (PASS_STYLES[passType as Participant["passType"]] ?? PASS_STYLES.general).badge;
+    (PASS_STYLES[passType as Participant["passType"]] ?? PASS_STYLES.general)
+      .badge;
 
   if (isLoading) {
     return (
@@ -245,7 +264,9 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-1">
           <Users className="w-6 h-6 text-blue-500" />
-          <h1 className={`${anton.className} text-white text-2xl tracking-wide`}>
+          <h1
+            className={`${anton.className} text-white text-2xl tracking-wide`}
+          >
             Participants
           </h1>
         </div>
@@ -254,10 +275,22 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Attendees" value={attendees.length} accent="bg-blue-500" />
-        <StatCard label="General" value={breakdown.general} accent="bg-blue-500" />
+        <StatCard
+          label="Total Attendees"
+          value={attendees.length}
+          accent="bg-blue-500"
+        />
+        <StatCard
+          label="General"
+          value={breakdown.general}
+          accent="bg-blue-500"
+        />
         <StatCard label="VIP" value={breakdown.vip} accent="bg-amber-500" />
-        <StatCard label="Premium" value={breakdown.premium} accent="bg-purple-500" />
+        <StatCard
+          label="Premium"
+          value={breakdown.premium}
+          accent="bg-purple-500"
+        />
       </div>
 
       {/* Tab pills */}
@@ -299,7 +332,10 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
                   className="flex items-center justify-between bg-neutral-800/60 hover:bg-neutral-800 p-4 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <InitialsAvatar name={participant.name} passType={participant.passType} />
+                    <InitialsAvatar
+                      name={participant.name}
+                      passType={participant.passType}
+                    />
                     <div className="min-w-0">
                       <h3 className="text-white font-medium truncate">
                         {participant.name}
@@ -308,7 +344,12 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
                         {participant.email}
                       </p>
                     </div>
-                    <Badge className={cn(getPassTypeBadge(participant.passType), "shrink-0")}>
+                    <Badge
+                      className={cn(
+                        getPassTypeBadge(participant.passType),
+                        "shrink-0"
+                      )}
+                    >
                       {participant.passType.toUpperCase()}
                     </Badge>
                   </div>
@@ -367,7 +408,10 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
                   className="flex items-center justify-between bg-neutral-800/60 hover:bg-neutral-800 p-4 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0">
-                    <InitialsAvatar name={participant.name} passType={participant.passType} />
+                    <InitialsAvatar
+                      name={participant.name}
+                      passType={participant.passType}
+                    />
                     <div className="min-w-0">
                       <h3 className="text-white font-medium truncate">
                         {participant.name}
@@ -376,7 +420,12 @@ export function ParticipantsPage({ event }: ParticipantsPageProps) {
                         {participant.email}
                       </p>
                     </div>
-                    <Badge className={cn(getPassTypeBadge(participant.passType), "shrink-0")}>
+                    <Badge
+                      className={cn(
+                        getPassTypeBadge(participant.passType),
+                        "shrink-0"
+                      )}
+                    >
                       {participant.passType.toUpperCase()}
                     </Badge>
                   </div>

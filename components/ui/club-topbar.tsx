@@ -99,7 +99,7 @@ export const ClubTopBar = ({
                   try {
                     await signOut({ redirect: false });
                   } finally {
-                    router.push("/home");
+                    router.push("/");
                   }
                 }}
                 className="cursor-pointer text-red-600 dark:text-red-400 focus:text-red-600 dark:focus:text-red-400"

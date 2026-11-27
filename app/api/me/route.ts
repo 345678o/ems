@@ -9,7 +9,7 @@
 import logger from "@/lib/logger";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { patchMeSchema } from "@/lib/api/schemas";
 import {
   ok,
@@ -24,7 +24,7 @@ export async function GET() {
   if (!session?.user?.email) return unauthorized("Not authenticated");
 
   // ── 2. Fetch user profile ──────────────────────────────────────────────────
-  const supabase = await createClient();
+  const supabase = supabaseAdmin;
   const { data, error } = await supabase
     .from("users")
     .select(
@@ -54,7 +54,7 @@ export async function PATCH(req: Request) {
   const { first_name, last_name, phone_number } = parsed.data;
 
   // ── 3. Update user row ─────────────────────────────────────────────────────
-  const supabase = await createClient();
+  const supabase = supabaseAdmin;
   const { error } = await supabase
     .from("users")
     .update({

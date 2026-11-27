@@ -5,17 +5,19 @@ export type DiscoverEvent = {
   name: string;
   description: string | null;
   start_datetime: string | null;
+  end_datetime?: string | null;
   event_type: string | null;
   theme: string | null;
   venue: string | null;
   city: string | null;
   banners: Record<string, string> | null;
+  status?: string | null;
   club: { name: string } | null;
 };
 
 /** Column list for `supabase.from("events").select(...)` → DiscoverEvent. */
 export const EVENT_FIELDS =
-  "id,name,description,start_datetime,event_type,theme,venue,city,banners,clubs(name)";
+  "id,name,description,start_datetime,end_datetime,event_type,theme,venue,city,banners,status,clubs(name)";
 
 type RawEvent = Omit<DiscoverEvent, "club"> & {
   clubs: { name: string } | { name: string }[] | null;

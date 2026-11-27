@@ -20,7 +20,10 @@ export function CalendarIntegration() {
             <>
               <div ref={setSlot} className="flex flex-wrap items-center" />
               <TabsList className="grid w-fit grid-cols-2">
-                <TabsTrigger value="enhanced" className="flex items-center gap-2">
+                <TabsTrigger
+                  value="enhanced"
+                  className="flex items-center gap-2"
+                >
                   <Calendar className="w-4 h-4" />
                   Enhanced View
                 </TabsTrigger>
@@ -36,7 +39,7 @@ export function CalendarIntegration() {
         <TabsContent value="enhanced">
           <EnhancedEventCalendar actionsSlot={slot} />
         </TabsContent>
-        
+
         <TabsContent value="admin">
           <IICEventCalendar />
         </TabsContent>

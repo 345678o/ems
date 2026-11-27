@@ -1,6 +1,7 @@
 -- ============================================================
 -- EMS Demo Seed Data
--- Run this in the Supabase SQL Editor
+-- Run this in the Supabase SQL Editor AFTER
+-- supabase/migrations/20261123000000_base_schema.sql
 -- ============================================================
 
 -- Demo User (matches credentials: demo@example.com)
@@ -8,13 +9,14 @@
 -- = 7e3b1b7f-5f5b-5c4e-b16a-0c8e3d6e7f5a  (approx, replace with actual if needed)
 
 -- Step 1: Insert demo users
-INSERT INTO public.users (id, email, full_name, avatar_url, created_at, updated_at)
+INSERT INTO public.users (id, email, full_name, avatar_url, role, created_at, updated_at)
 VALUES
   (
     '0dff3d4e-79b9-5d5b-acd7-69ee314b1fd6',
     'demo@example.com',
     'Demo Club',
     null,
+    'user', -- scripts/setup-demo-accounts.mjs treats demo@example.com as the student demo
     NOW(),
     NOW()
   ),
@@ -23,6 +25,7 @@ VALUES
     'techclub@mlrit.ac.in',
     'Tech Innovators Club',
     null,
+    'club',
     NOW(),
     NOW()
   )
@@ -183,7 +186,7 @@ ON CONFLICT (id) DO UPDATE SET
 INSERT INTO public.student_council (id, club_id, role, name, email, discipline, semester, stream, year, association_with)
 VALUES
   (
-    'sc000001-0000-4000-a000-000000000001',
+    '5c000001-0000-4000-a000-000000000001',
     '0dff3d4e-79b9-5d5b-acd7-69ee314b1fd6',
     'President',
     'Arjun Patel',
@@ -195,7 +198,7 @@ VALUES
     'IIC'
   ),
   (
-    'sc000001-0000-4000-a000-000000000002',
+    '5c000001-0000-4000-a000-000000000002',
     '0dff3d4e-79b9-5d5b-acd7-69ee314b1fd6',
     'Vice President',
     'Priya Sharma',
@@ -207,7 +210,7 @@ VALUES
     'IIC'
   ),
   (
-    'sc000001-0000-4000-a000-000000000003',
+    '5c000001-0000-4000-a000-000000000003',
     '0dff3d4e-79b9-5d5b-acd7-69ee314b1fd6',
     'Technical Lead',
     'Ravi Kiran',
@@ -219,7 +222,7 @@ VALUES
     'MLRIT'
   ),
   (
-    'sc000001-0000-4000-a000-000000000004',
+    '5c000001-0000-4000-a000-000000000004',
     '104ad68b-1cf2-5c0c-bd1f-78e5b49eb9ec',
     'President',
     'Sneha Reddy',
@@ -250,7 +253,7 @@ VALUES
     12
   ),
   (
-    'fc000001-0000-4000-a000-000000000001',
+    'fc000001-0000-4000-a000-000000000002',
     '0dff3d4e-79b9-5d5b-acd7-69ee314b1fd6',
     'Faculty Advisor',
     'Dr. Lakshmi Prasad',
@@ -278,10 +281,10 @@ ON CONFLICT (id) DO UPDATE SET
   role = EXCLUDED.role;
 
 -- Step 6: Insert event tickets for the Web Dev Bootcamp (paid event)
-INSERT INTO public.event_tickets (id, event_id, name, class, price, inclusions, available, created_at, updated_at)
+INSERT INTO public.event_tickets (id, event_id, name, ticket_class, price, inclusions, available_quantity, created_at, updated_at)
 VALUES
   (
-    'tk000001-0000-4000-a000-000000000001',
+    '7c000001-0000-4000-a000-000000000001',
     'e1000000-0000-4000-a000-000000000003',
     'General Pass',
     'general',
@@ -292,7 +295,7 @@ VALUES
     NOW()
   ),
   (
-    'tk000001-0000-4000-a000-000000000002',
+    '7c000001-0000-4000-a000-000000000002',
     'e1000000-0000-4000-a000-000000000003',
     'VIP Pass',
     'vip',
@@ -307,10 +310,10 @@ ON CONFLICT (id) DO UPDATE SET
   price = EXCLUDED.price;
 
 -- Step 7: Insert event coupons
-INSERT INTO public.event_coupons (id, event_id, code, discount, type, max_uses, active, created_at, updated_at)
+INSERT INTO public.event_coupons (id, event_id, code, discount_amount, discount_type, max_uses, is_active, created_at, updated_at)
 VALUES
   (
-    'cp000001-0000-4000-a000-000000000001',
+    'c0000001-0000-4000-a000-000000000001',
     'e1000000-0000-4000-a000-000000000003',
     'DEMO20',
     20,
@@ -321,7 +324,7 @@ VALUES
     NOW()
   ),
   (
-    'cp000001-0000-4000-a000-000000000002',
+    'c0000001-0000-4000-a000-000000000002',
     'e1000000-0000-4000-a000-000000000003',
     'EARLY100',
     100,
@@ -333,7 +336,7 @@ VALUES
   )
 ON CONFLICT (id) DO UPDATE SET
   code = EXCLUDED.code,
-  discount = EXCLUDED.discount;
+  discount_amount = EXCLUDED.discount_amount;
 
 -- Done!
 SELECT 'Demo seed data inserted successfully!' as status;

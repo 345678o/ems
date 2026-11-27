@@ -37,12 +37,12 @@ export async function authorizeEventStoragePath(
   // Look up the club's owner
   const { data: club, error: clubErr } = await supabaseAdmin
     .from("clubs")
-    .select("user_id")
+    .select("owner_id")
     .eq("id", event.club_id)
     .maybeSingle();
 
   if (clubErr || !club) return false;
 
-  // Authorize if the club's user_id matches the session user
-  return club.user_id === userId;
+  // Authorize if the club's owner_id matches the session user
+  return club.owner_id === userId;
 }

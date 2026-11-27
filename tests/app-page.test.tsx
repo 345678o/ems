@@ -22,15 +22,21 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next/font/google", () => ({
   Inter: () => ({ variable: "font-inter", className: "font-inter" }),
-  Bricolage_Grotesque: () => ({ variable: "font-display", className: "font-display" }),
+  Bricolage_Grotesque: () => ({
+    variable: "font-display",
+    className: "font-display",
+  }),
   JetBrains_Mono: () => ({ variable: "font-mono", className: "font-mono" }),
+  Outfit: () => ({ variable: "font-hero", className: "font-hero" }),
 }));
 
 vi.mock("next-auth", () => ({ getServerSession: vi.fn(async () => null) }));
 vi.mock("@/app/api/auth/[...nextauth]/route", () => ({ authOptions: {} }));
 
-// The WebGL background can't run in jsdom; it is decoration only.
-vi.mock("@/components/ui/gradient-ascii", () => ({ default: () => null }));
+// The canvas mountains can't run in jsdom; they are decoration only.
+vi.mock("@/components/landing/WireTerrain", () => ({
+  WireTerrain: () => null,
+}));
 // Stylesheets and the poster card (canvas + CSS) aren't under test here.
 vi.mock("@/components/discover/discover.css", () => ({}));
 vi.mock("@/components/discover/DiscoverEventCard", () => ({
@@ -65,18 +71,22 @@ describe("app/page.tsx — landing page", () => {
     supabaseState.fail = false;
   });
 
-  it("renders the hero and real counts without redirecting", async () => {
+  it("renders the hero without redirecting", async () => {
     const html = renderToStaticMarkup(await LandingPage());
     expect(redirect).not.toHaveBeenCalled();
-    expect(html).toContain("Every campus event,");
-    expect(html).toContain('href="/discover"');
-    expect(html).toContain(">7<");
+    expect(html).toContain("Welcome");
+    expect(html).toContain("EMS");
+    expect(html).toContain("Event Management System");
+    // Signed out, Explore launches the rocket and opens the sign-in picker.
+    expect(html).toMatch(
+      /class="lp-explore"[^>]*href="\/welcome"|href="\/welcome"[^>]*class="lp-explore"/
+    );
   });
 
-  it("hides the stats when the database is unreachable", async () => {
+  it("still renders when the database is unreachable", async () => {
     supabaseState.fail = true;
     const html = renderToStaticMarkup(await LandingPage());
-    expect(html).toContain("Every campus event,");
-    expect(html).not.toContain("Coming up");
+    expect(html).toContain("Event Management System");
+    expect(html).toContain("Create an account");
   });
 });

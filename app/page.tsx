@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
-import { Bricolage_Grotesque, Inter, JetBrains_Mono } from "next/font/google";
+import {
+  Bricolage_Grotesque,
+  Inter,
+  JetBrains_Mono,
+  Outfit,
+} from "next/font/google";
 import { getServerSession } from "next-auth";
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Building2,
   GraduationCap,
@@ -15,11 +19,13 @@ import "./landing.css";
 import logger from "@/lib/logger";
 import { createClient } from "@/lib/supabase/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import GradientASCII from "@/components/ui/gradient-ascii";
+import { StarMark } from "@/components/landing/HeroStar";
+import { HeroRocket } from "@/components/landing/HeroRocket";
+import { LaunchExplore } from "@/components/landing/LaunchExplore";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
 import { DiscoverEventCard } from "@/components/discover/DiscoverEventCard";
 import {
   EVENT_FIELDS,
-  eventLocation,
   toDiscoverEvents,
   type DiscoverEvent,
 } from "@/components/discover/types";
@@ -29,9 +35,15 @@ const display = Bricolage_Grotesque({
   subsets: ["latin"],
   variable: "--font-lp-display",
 });
+// Geometric face for the hero, close to the reference art.
+const hero = Outfit({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-lp-hero",
+});
 const mono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: "variable",
   variable: "--font-lp-mono",
 });
 
@@ -43,9 +55,6 @@ export const metadata = {
 
 // Counts and the event preview are cached briefly; the page stays static-fast.
 export const revalidate = 300;
-
-// Dates render on the server (UTC on Vercel), so pin the campus time zone.
-const TZ = "Asia/Kolkata";
 
 /** What each role gets. Mirrors the per-role sidebar menus. */
 const ROLES = [
@@ -165,85 +174,6 @@ async function loadOverview() {
   }
 }
 
-function dateParts(iso: string | null) {
-  if (!iso) return null;
-  const d = new Date(iso);
-  const part = (o: Intl.DateTimeFormatOptions) =>
-    d.toLocaleString("en-IN", { timeZone: TZ, ...o });
-  return {
-    day: part({ day: "2-digit" }),
-    month: part({ month: "short" }).toUpperCase(),
-    weekday: part({ weekday: "long" }),
-    time: part({ hour: "numeric", minute: "2-digit" }).toUpperCase(),
-  };
-}
-
-/** An approved event, drawn as an admit-one ticket. */
-function EventTicket({
-  event,
-  label,
-}: {
-  event: DiscoverEvent;
-  label: string;
-}) {
-  const when = dateParts(event.start_datetime);
-  const where = eventLocation(event);
-  return (
-    <Link
-      href={`/events/${event.id}`}
-      className="lp-ticket group block w-full max-w-sm p-6 pb-5"
-      aria-label={`${label}: ${event.name}`}
-    >
-      <div className="flex items-center justify-between">
-        <span className="lp-mono text-[11px] uppercase text-[var(--dz-accent)]">
-          ● {label}
-        </span>
-        <ArrowUpRight
-          className="size-4 text-zinc-500 transition-colors group-hover:text-white"
-          aria-hidden
-        />
-      </div>
-      <div className="mt-5 flex items-start gap-4">
-        {when && (
-          <div className="shrink-0 text-center">
-            <div className="lp-display text-5xl font-bold leading-none tabular-nums">
-              {when.day}
-            </div>
-            <div className="lp-mono mt-1 text-xs text-zinc-400">
-              {when.month}
-            </div>
-          </div>
-        )}
-        <div className="min-w-0">
-          <p className="lp-display line-clamp-2 text-xl font-semibold leading-tight">
-            {event.name}
-          </p>
-          {event.club?.name && (
-            <p className="mt-1 truncate text-sm text-zinc-400">
-              by {event.club.name}
-            </p>
-          )}
-        </div>
-      </div>
-      {/* Space for the tear line at 68%. */}
-      <div className="h-10" />
-      <div className="lp-ticket-tear" aria-hidden />
-      <dl className="lp-mono grid grid-cols-2 gap-3 pt-3 text-[11px] uppercase">
-        <div className="min-w-0">
-          <dt className="text-zinc-500">When</dt>
-          <dd className="mt-0.5 truncate text-zinc-200">
-            {when ? `${when.weekday.slice(0, 3)} · ${when.time}` : "TBA"}
-          </dd>
-        </div>
-        <div className="min-w-0">
-          <dt className="text-zinc-500">Where</dt>
-          <dd className="mt-0.5 truncate text-zinc-200">{where || "TBA"}</dd>
-        </div>
-      </dl>
-    </Link>
-  );
-}
-
 function Ticker({ items }: { items: string[] }) {
   // Repeat short lists so one copy is wider than the screen, then double it
   // for the seamless -50% loop.
@@ -284,7 +214,7 @@ export default async function LandingPage() {
 
   return (
     <div
-      className={`${inter.variable} ${display.variable} ${mono.variable} dz dark lp`}
+      className={`${inter.variable} ${display.variable} ${hero.variable} ${mono.variable} dz dark lp`}
     >
       {/* Top bar: brand + two actions. The app's sidebar lives inside. */}
       <header className="absolute inset-x-0 top-0 z-20">
@@ -293,9 +223,7 @@ export default async function LandingPage() {
             href="/"
             className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight"
           >
-            <span className="grid size-8 place-items-center rounded-lg bg-[rgba(255,122,80,0.14)] ring-1 ring-[rgba(255,122,80,0.3)]">
-              <span className="size-2.5 rounded-full bg-[var(--dz-accent)]" />
-            </span>
+            <StarMark className="size-8 drop-shadow-[0_0_10px_rgba(190,120,255,0.55)]" />
             <span>
               EMS<span className="text-faint">.MLRIT</span>
             </span>
@@ -313,7 +241,7 @@ export default async function LandingPage() {
                 >
                   Browse events
                 </Link>
-                <Link href="/register" className="dz-btn dz-btn--ghost h-9">
+                <Link href="/welcome" className="dz-btn dz-btn--ghost h-9">
                   Sign in
                 </Link>
               </>
@@ -323,123 +251,47 @@ export default async function LandingPage() {
       </header>
 
       <main>
-        {/* Hero */}
-        <section className="relative isolate flex min-h-[92svh] items-center overflow-hidden">
-          <GradientASCII
-            className="!absolute inset-0 -z-10"
-            colors={["#7c2d12", "#ea580c", "#ff7a50", "#fff1ea"]}
-            shape="rise"
-            characters=" .:-=+*#%@"
-            cellSize={16}
-            density={0.9}
-            glyphOpacity={1}
-            gradientOpacity={1}
-            glow={0.7}
-            softness={0.8}
-            flow={0.6}
-            speed={0.7}
-            clickEffect="wave"
-          />
-          {/* Orange glow behind the art, top right. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[radial-gradient(55%_65%_at_88%_28%,rgba(234,88,12,0.28),transparent_70%)]"
-          />
-          {/* Darken the left side so the headline reads over the art. */}
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(11,11,13,0.92)_0%,rgba(11,11,13,0.7)_45%,rgba(11,11,13,0.2)_100%)] max-lg:bg-[rgba(11,11,13,0.72)]"
-          />
-          <div
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[var(--dz-bg)] to-transparent"
-          />
+        {/* Hero: purple sky, dark arc, chrome rocket, wireframe range. */}
+        <section className="lp-hero relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden">
+          <HeroBackdrop />
 
-          <div className="mx-auto grid w-full max-w-page items-center gap-12 px-4 pb-20 pt-28 md:px-8 lg:grid-cols-[1.35fr_1fr]">
-            <div>
-              <p
-                className="lp-rise lp-mono text-xs uppercase tracking-[0.2em] text-[var(--dz-accent)]"
-                style={{ ["--d" as string]: 0 }}
-              >
-                MLR Institute of Technology · Events
-              </p>
-              <h1
-                className="lp-rise lp-display mt-5 text-[clamp(2.75rem,7.5vw,5.75rem)] font-extrabold leading-[0.95] tracking-[-0.04em]"
-                style={{ ["--d" as string]: 80 }}
-              >
-                Every campus event,{" "}
-                <span className="lp-underline">one&nbsp;place.</span>
-              </h1>
-              <p
-                className="lp-rise mt-6 max-w-lg text-base text-zinc-300 sm:text-lg"
-                style={{ ["--d" as string]: 160 }}
-              >
-                Workshops, hackathons, fests and club meetups from across MLRIT.
-                Register in a tap and keep everything you&apos;re going to in
-                one list.
-              </p>
-              <div
-                className="lp-rise mt-8 flex flex-wrap gap-3"
-                style={{ ["--d" as string]: 240 }}
-              >
-                <Link
-                  href="/discover"
-                  className="dz-btn dz-btn--accent h-12 px-6 text-[15px]"
+          <div className="lp-hero-copy relative z-10 flex flex-col items-center px-4 pb-[22svh] pt-28 text-center">
+            <h1 className="lp-hero-title">
+              <span className="lp-hero-line">
+                <HeroRocket className="lp-hero-rocket" />
+                <span
+                  className="lp-word lp-chrome"
+                  style={{ ["--d" as string]: 350 }}
                 >
-                  Explore events
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-                {!signedIn && (
-                  <Link
-                    href="/register?mode=signup"
-                    className="dz-btn dz-btn--ghost h-12 px-6 text-[15px]"
-                  >
-                    Create an account
-                  </Link>
-                )}
-              </div>
-
-              {overview && (
-                <dl
-                  className="lp-rise mt-12 flex flex-wrap gap-x-10 gap-y-4"
-                  style={{ ["--d" as string]: 320 }}
+                  Welcome
+                </span>{" "}
+                <span
+                  className="lp-word lp-chrome"
+                  style={{ ["--d" as string]: 470 }}
                 >
-                  {(
-                    [
-                      ["Events", overview.eventCount],
-                      ["Clubs", overview.clubCount],
-                      ["Coming up", overview.upcomingCount],
-                    ] as const
-                  )
-                    // A zero "coming up" reads as a dead campus; skip it.
-                    .filter(([, value]) => value > 0)
-                    .map(([label, value]) => (
-                      <div
-                        key={label}
-                        className="flex flex-col-reverse border-l-2 border-[var(--dz-accent)] pl-3"
-                      >
-                        <dt className="lp-mono text-[11px] uppercase text-zinc-400">
-                          {label}
-                        </dt>
-                        <dd className="lp-display text-3xl font-bold tabular-nums sm:text-4xl">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                </dl>
-              )}
-            </div>
-
-            {overview?.featured && (
-              <div
-                className="lp-rise flex justify-center lg:justify-end"
-                style={{ ["--d" as string]: 400 }}
+                  To
+                </span>
+              </span>
+              <span
+                className="lp-word lp-chrome lp-chrome--dim lp-hero-ems"
+                style={{ ["--d" as string]: 620 }}
               >
-                <EventTicket
-                  event={overview.featured}
-                  label={overview.hasUpcoming ? "Next up" : "Latest event"}
-                />
-              </div>
+                EMS
+              </span>
+            </h1>
+            <p className="lp-hero-sub">Event Management System</p>
+            {/* Explore launches the rocket, then opens sign-in (or the app). */}
+            <LaunchExplore
+              href={signedIn ? "/discover" : "/welcome"}
+              className="lp-explore"
+            >
+              <span>Explore</span>
+              <ArrowRight className="lp-explore-arrow" aria-hidden />
+            </LaunchExplore>
+            {!signedIn && (
+              <Link href="/welcome" className="lp-hero-alt">
+                New here? Create an account
+              </Link>
             )}
           </div>
         </section>
@@ -479,7 +331,7 @@ export default async function LandingPage() {
                   className="dz-card lp-role group flex h-full flex-col p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="grid size-11 place-items-center rounded-xl bg-[rgba(255,122,80,0.12)] text-[var(--dz-accent)] ring-1 ring-[rgba(255,122,80,0.22)]">
+                    <span className="grid size-11 place-items-center rounded-xl bg-[rgba(176,108,255,0.12)] text-[var(--dz-accent)] ring-1 ring-[rgba(176,108,255,0.22)]">
                       <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                     </span>
                     <span className="lp-mono text-[11px] text-zinc-500">
@@ -585,7 +437,7 @@ export default async function LandingPage() {
 
         {/* Organizer call-out */}
         <section className="mx-auto max-w-page px-4 pb-24 md:px-8">
-          <div className="relative isolate overflow-hidden rounded-[var(--dz-r-lg,18px)] border border-[rgba(255,122,80,0.3)] bg-[radial-gradient(ellipse_80%_120%_at_100%_0%,rgba(255,122,80,0.28),transparent_60%),var(--dz-surface-1)] p-8 sm:p-12">
+          <div className="relative isolate overflow-hidden rounded-[var(--dz-r-lg,18px)] border border-[rgba(176,108,255,0.3)] bg-[radial-gradient(ellipse_80%_120%_at_100%_0%,rgba(176,108,255,0.28),transparent_60%),var(--dz-surface-1)] p-8 sm:p-12">
             <p className="lp-mono text-xs uppercase tracking-[0.2em] text-[var(--dz-accent)]">
               For organizers
             </p>
@@ -598,7 +450,7 @@ export default async function LandingPage() {
             </p>
             <Link
               href={
-                signedIn ? "/user/profile?tab=partner" : "/register?mode=signup"
+                signedIn ? "/user/profile" : "/signup/club"
               }
               className="dz-btn dz-btn--accent mt-8 h-12 px-6 text-[15px]"
             >

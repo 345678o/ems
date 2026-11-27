@@ -1,10 +1,16 @@
 import type React from "react";
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
-import { DM_Sans, Space_Grotesk, Big_Shoulders, Caveat } from "next/font/google";
+import {
+  DM_Sans,
+  Space_Grotesk,
+  Big_Shoulders,
+  Caveat,
+} from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import ConditionalFooter from "@/components/ui/conditional-footer";
+import { DemoBar } from "@/components/demo/DemoBar";
 
 export const metadata: Metadata = {
   title: "Club Event Dashboard",
@@ -24,7 +30,10 @@ const spaceGrotesk = Space_Grotesk({
 
 const bigShouldersDisplay = Big_Shoulders({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
+  // Variable font, not a weight list: for fixed weights Google now returns
+  // "l/font?kit=...&skey=..." URLs, which Turbopack's font loader cannot
+  // resolve ("next/font/google queries have exactly one entry").
+  weight: "variable",
   variable: "--font-big-shoulders",
   // Next has no metric overrides for this font. Turbopack still looks them up
   // (and warns on every compile) unless an explicit fallback is given.
@@ -34,7 +43,7 @@ const bigShouldersDisplay = Big_Shoulders({
 
 const caveat = Caveat({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "variable", // see Big_Shoulders above
   variable: "--font-caveat",
 });
 
@@ -70,6 +79,7 @@ export default function RootLayout({
           <main className="min-h-screen bg-background text-foreground">
             {children}
           </main>
+          <DemoBar />
         </Providers>
         <ConditionalFooter />
       </body>

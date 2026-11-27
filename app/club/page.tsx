@@ -1,28 +1,29 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useSession } from "next-auth/react";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 
 import { useClubEvents } from "@/components/club/useClubEvents";
-import AddEventCard from "@/components/club/add-event-card";
-import SelfEventCard from "@/components/club/self-event-card";
 import IICCard from "@/components/club/iic-card";
 import CreateEventDialog from "@/components/club/create-event-dialog";
 import IICEventDetailDialog from "@/components/club/iic-event-detail-dialog";
 import CalendarTable from "@/components/club/calendar-table";
 import type { ClubEvent } from "@/components/club/types";
+import { EventPosterCard } from "@/components/organizer/EventPosterCard";
+import { useDemoRole } from "@/lib/demo";
+import { useEvents } from "@/components/discover/useEvents";
 
-export default function EventsPage() {
+type View = "events" | "iic" | "calendar";
+type When = "active" | "past";
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: "events", label: "Your Events" },
+  { id: "iic", label: "IIC Activities" },
+  { id: "calendar", label: "Report Calendar" },
+];
+
+export default function ClubEventsPage() {
   const { data: session, status: authStatus } = useSession();
   const sessionUserId = session?.user?.id ?? null;
 
@@ -38,223 +39,212 @@ export default function EventsPage() {
     isEventInCalendar,
   } = useClubEvents(authStatus === "loading" ? null : sessionUserId);
 
-  // Tab state
-  const [activeTab, setActiveTab] = useState("iic");
-  const [selfHostedTab, setSelfHostedTab] = useState("current");
+  // Demo (no sign-in): show published events as sample cards, view only.
+  const demo = useDemoRole() === "club" && !sessionUserId;
+  const sample = useEvents({ approvedOnly: true });
+  const demoEvents = useMemo<ClubEvent[]>(
+    () =>
+      sample.events.slice(0, 8).map((e) => ({
+        id: e.id,
+        name: e.name,
+        start_datetime: e.start_datetime ?? "",
+        end_datetime: e.end_datetime ?? e.start_datetime ?? "",
+        event_type: e.event_type ?? "free",
+        status: e.status ?? "approved",
+        created_at: "",
+        banners: e.banners,
+      })),
+    [sample.events]
+  );
+  const ownEvents = demo ? demoEvents : selfEvents;
+  const eventsLoading = demo ? sample.status === "loading" : isLoading;
 
-  // IIC filter state
-  const [iicSearchTerm, setIicSearchTerm] = useState("");
-  const [iicSemesterFilter, setIicSemesterFilter] = useState("all");
+  const [view, setView] = useState<View>("events");
+  const [when, setWhen] = useState<When>("active");
+  const [query, setQuery] = useState("");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [selectedIic, setSelectedIic] = useState<ClubEvent | null>(null);
 
-  // Dialog state
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
-  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
-  const [selectedIicEvent, setSelectedIicEvent] = useState<ClubEvent | null>(
-    null
+  const q = query.trim().toLowerCase();
+  const matches = (e: ClubEvent) => !q || e.name.toLowerCase().includes(q);
+
+  // Page-load time is precise enough to split active from past.
+  const [now] = useState(() => Date.now());
+  const shown = useMemo(() => {
+    return ownEvents.filter((e) => {
+      const ended =
+        new Date(e.end_datetime || e.start_datetime).getTime() < now;
+      // Demo samples are mostly past events; show them all.
+      if (demo) return matches(e);
+      return (when === "past" ? ended : !ended) && matches(e);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownEvents, when, q, now, demo]);
+
+  const shownIic = useMemo(
+    () => iicEvents.filter(matches),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [iicEvents, q]
   );
 
-  const handleViewIicEvent = (event: ClubEvent) => {
-    setSelectedIicEvent(event);
-    setDetailDialogOpen(true);
+  const viewIic = (event: ClubEvent) => {
+    setSelectedIic(event);
+    setDetailOpen(true);
   };
 
-  // Derived lists
-  const currentSelfEvents = useMemo(
-    () => selfEvents.filter((e) => new Date(e.end_datetime) >= new Date()),
-    [selfEvents]
-  );
-  const pastSelfEvents = useMemo(
-    () => selfEvents.filter((e) => new Date(e.end_datetime) < new Date()),
-    [selfEvents]
-  );
-  const filteredIicEvents = useMemo(() => {
-    return iicEvents.filter((event) => {
-      const matchesSearch = event.name
-        .toLowerCase()
-        .includes(iicSearchTerm.toLowerCase());
-      let matchesFilter = true;
-      if (iicSemesterFilter && iicSemesterFilter !== "all") {
-        const sq =
-          event.semester && event.quarter
-            ? `${event.semester}-${event.quarter}`
-            : "";
-        matchesFilter = sq === iicSemesterFilter;
-      }
-      return matchesSearch && matchesFilter;
-    });
-  }, [iicEvents, iicSearchTerm, iicSemesterFilter]);
-
-  const TAB_CLS =
-    "bg-transparent shadow-none rounded-none border-b-2 border-transparent px-0 py-6 text-neutral-600 hover:text-neutral-800 data-[state=active]:border-b-blue-600 dark:data-[state=active]:border-b-blue-600 data-[state=active]:text-black dark:text-neutral-300 dark:hover:text-neutral-100 dark:data-[state=active]:text-white";
-
   return (
-    <div className="min-h-screen p-6 bg-white dark:bg-neutral-900">
-      {/* Dialogs */}
+    <div className="mx-auto max-w-6xl">
       <CreateEventDialog
-        open={createDialogOpen}
-        onOpenChange={setCreateDialogOpen}
+        open={createOpen}
+        onOpenChange={setCreateOpen}
         sessionUserId={sessionUserId}
         onCreated={fetchEvents}
       />
       <IICEventDetailDialog
-        open={detailDialogOpen}
-        onOpenChange={setDetailDialogOpen}
-        event={selectedIicEvent}
+        open={detailOpen}
+        onOpenChange={setDetailOpen}
+        event={selectedIic}
       />
 
-      <Tabs
-        value={activeTab}
-        onValueChange={setActiveTab}
-        className="w-full mt-10"
+      {/* Search */}
+      <label className="og-search og-rise block max-w-sm">
+        <span className="sr-only">Search events</span>
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search"
+        />
+        <Search className="size-3.5" aria-hidden />
+      </label>
+
+      {/* Heading row */}
+      <div
+        className="og-rise mt-8 flex flex-wrap items-end justify-between gap-4"
+        style={{ ["--i" as string]: 1 }}
       >
-        <TabsList className="grid w-full grid-cols-3 mb-6 bg-transparent p-0">
-          <TabsTrigger value="iic" className={TAB_CLS}>
-            IIC Activities
-          </TabsTrigger>
-          <TabsTrigger value="self-hosted" className={TAB_CLS}>
-            Self Driven Activities
-          </TabsTrigger>
-          <TabsTrigger value="calendar" className={TAB_CLS}>
-            My Calendar Activities
-          </TabsTrigger>
-        </TabsList>
-
-        {/* ── IIC tab ── */}
-        <TabsContent value="iic" className="mt-8">
-          <div className="flex gap-4 mb-6">
-            <Select
-              value={iicSemesterFilter}
-              onValueChange={setIicSemesterFilter}
+        <div role="tablist" aria-label="Sections" className="flex gap-5">
+          {VIEWS.map((v) => (
+            <button
+              key={v.id}
+              role="tab"
+              type="button"
+              aria-selected={view === v.id}
+              onClick={() => setView(v.id)}
+              className={
+                view === v.id
+                  ? "text-lg font-semibold text-[var(--og-text)]"
+                  : "text-sm font-medium text-[var(--og-dim)] transition-colors hover:text-[var(--og-muted)]"
+              }
             >
-              <SelectTrigger className="w-64 border-black">
-                <SelectValue placeholder="All Semesters & Quarters" />
-              </SelectTrigger>
-              <SelectContent className="border-neutral-700">
-                <SelectItem value="all">All Semesters & Quarters</SelectItem>
-                <SelectItem value="semester-1-quarter-1">
-                  Semester 1 - Quarter 1
-                </SelectItem>
-                <SelectItem value="semester-1-quarter-2">
-                  Semester 1 - Quarter 2
-                </SelectItem>
-                <SelectItem value="semester-2-quarter-3">
-                  Semester 2 - Quarter 3
-                </SelectItem>
-                <SelectItem value="semester-2-quarter-4">
-                  Semester 2 - Quarter 4
-                </SelectItem>
-              </SelectContent>
-            </Select>
-
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 h-4 w-4" />
-              <Input
-                placeholder="Search IIC events..."
-                value={iicSearchTerm}
-                onChange={(e) => setIicSearchTerm(e.target.value)}
-                className="pl-10 border-neutral-700"
-              />
-            </div>
+              {v.label}
+              {v.id === "iic" && iicEvents.length > 0 && (
+                <span className="ml-1.5 text-xs text-[var(--og-violet-2)]">
+                  {iicEvents.length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        {view === "events" && (
+          <div className="og-seg" role="group" aria-label="Show">
+            {(["active", "past"] as When[]).map((w) => (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={when === w}
+                onClick={() => setWhen(w)}
+              >
+                {w === "active" ? "Active" : "Past"}
+              </button>
+            ))}
           </div>
+        )}
+      </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mx-20">
-            {isLoading ? (
-              <div className="col-span-full flex justify-center items-center py-8">
-                <div className="text-neutral-400">Loading events...</div>
-              </div>
-            ) : filteredIicEvents.length === 0 ? (
-              <div className="col-span-full text-neutral-400">
-                {iicSearchTerm ||
-                (iicSemesterFilter && iicSemesterFilter !== "all")
-                  ? "No IIC events match your search criteria."
-                  : "No IIC events yet."}
-              </div>
-            ) : (
-              filteredIicEvents.map((event) => (
-                <IICCard
-                  key={event.id}
-                  event={event}
-                  isInCalendar={isEventInCalendar(event.id)}
-                  onViewDetails={handleViewIicEvent}
-                  onAddToCalendar={addToCalendar}
-                  onRemoveFromCalendar={removeFromCalendar}
-                />
+      {/* Your events */}
+      {view === "events" && (
+        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {when === "active" && (
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
+              className="og-create og-rise min-h-[210px]"
+              style={{ ["--i" as string]: 2 }}
+            >
+              <span className="flex flex-col items-center gap-3">
+                <span className="og-create-plus">
+                  <Plus className="size-6" aria-hidden />
+                </span>
+                <span className="text-sm font-medium">Create event</span>
+              </span>
+            </button>
+          )}
+          {eventsLoading
+            ? [0, 1, 2].map((i) => (
+                <div key={i} className="og-skel min-h-[210px]" />
               ))
-            )}
-          </div>
-        </TabsContent>
+            : shown.map((event, i) => (
+                <div
+                  key={event.id}
+                  className="og-rise"
+                  style={{ ["--i" as string]: i + 3 }}
+                >
+                  <EventPosterCard event={event} />
+                </div>
+              ))}
+          {!eventsLoading && shown.length === 0 && (
+            <p className="og-sub col-span-full py-6">
+              {q
+                ? `No ${when} events match “${query.trim()}”.`
+                : when === "active"
+                  ? "No active events yet. Create one to get started."
+                  : "No past events yet."}
+            </p>
+          )}
+        </div>
+      )}
 
-        {/* ── Self-hosted tab ── */}
-        <TabsContent value="self-hosted" className="mt-8">
-          <Tabs
-            value={selfHostedTab}
-            onValueChange={setSelfHostedTab}
-            className="w-full"
-          >
-            <div className="flex justify-end mb-6">
-              <TabsList className="inline-flex w-auto">
-                <TabsTrigger value="current">Current</TabsTrigger>
-                <TabsTrigger value="past">Past</TabsTrigger>
-              </TabsList>
-            </div>
+      {/* IIC activities */}
+      {view === "iic" && (
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {isLoading ? (
+            [0, 1, 2].map((i) => (
+              <div key={i} className="og-skel min-h-[210px]" />
+            ))
+          ) : shownIic.length === 0 ? (
+            <p className="og-sub col-span-full py-6">
+              {q
+                ? "No IIC activities match your search."
+                : "No IIC activities yet."}
+            </p>
+          ) : (
+            shownIic.map((event) => (
+              <IICCard
+                key={event.id}
+                event={event}
+                isInCalendar={isEventInCalendar(event.id)}
+                onViewDetails={viewIic}
+                onAddToCalendar={addToCalendar}
+                onRemoveFromCalendar={removeFromCalendar}
+              />
+            ))
+          )}
+        </div>
+      )}
 
-            <TabsContent value="current">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <AddEventCard onClick={() => setCreateDialogOpen(true)} />
-                {isLoading ? (
-                  <div className="col-span-full flex justify-center items-center py-8">
-                    <div className="text-neutral-400">Loading events...</div>
-                  </div>
-                ) : currentSelfEvents.length === 0 ? (
-                  <div className="col-span-full text-neutral-400">
-                    No current events.
-                  </div>
-                ) : (
-                  currentSelfEvents.map((event) => (
-                    <SelfEventCard
-                      key={event.id}
-                      event={event}
-                      onViewIic={handleViewIicEvent}
-                    />
-                  ))
-                )}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="past">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {isLoading ? (
-                  <div className="col-span-full flex justify-center items-center py-8">
-                    <div className="text-neutral-400">Loading events...</div>
-                  </div>
-                ) : pastSelfEvents.length === 0 ? (
-                  <div className="col-span-full text-neutral-400">
-                    No past events.
-                  </div>
-                ) : (
-                  pastSelfEvents.map((event) => (
-                    <SelfEventCard
-                      key={event.id}
-                      event={event}
-                      onViewIic={handleViewIicEvent}
-                    />
-                  ))
-                )}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </TabsContent>
-
-        {/* ── Calendar tab ── */}
-        <TabsContent value="calendar" className="mt-8">
+      {/* Report calendar */}
+      {view === "calendar" && (
+        <div className="og-glass mt-5 overflow-hidden p-2">
           <CalendarTable
             isLoading={isLoading}
             calendarEvents={calendarEvents}
-            onViewEvent={handleViewIicEvent}
+            onViewEvent={viewIic}
             onRemoveFromCalendar={removeFromCalendarById}
           />
-        </TabsContent>
-      </Tabs>
+        </div>
+      )}
     </div>
   );
 }

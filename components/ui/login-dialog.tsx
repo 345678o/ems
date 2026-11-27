@@ -34,7 +34,7 @@ export function LoginDialog({ children, triggerClassName }: LoginDialogProps) {
         email,
         password,
         redirect: false,
-        callbackUrl: "/home",
+        callbackUrl: "/discover",
       });
       if (res?.error) {
         logger.error("[LoginDialog] signIn error:", res.error);
@@ -45,7 +45,7 @@ export function LoginDialog({ children, triggerClassName }: LoginDialogProps) {
         );
       } else if (res?.ok) {
         // Force a full page reload so Next.js session is refreshed everywhere
-        window.location.replace("/home");
+        window.location.replace("/discover");
       }
     } catch (err) {
       logger.error("[LoginDialog] exception:", err);

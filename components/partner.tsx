@@ -37,7 +37,7 @@ export default function Partner() {
 
   return (
     <section className="dz-panel max-w-2xl p-6 sm:p-8">
-      <span className="grid size-12 place-items-center rounded-xl bg-[rgba(255,117,71,0.12)] text-[var(--dz-accent)] ring-1 ring-[rgba(255,117,71,0.25)]">
+      <span className="grid size-12 place-items-center rounded-xl bg-[rgba(181,124,255,0.12)] text-[var(--dz-accent)] ring-1 ring-[rgba(181,124,255,0.25)]">
         <Handshake className="size-6" aria-hidden />
       </span>
       <h2 className="mt-4 text-xl font-semibold">

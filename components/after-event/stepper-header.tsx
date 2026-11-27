@@ -36,10 +36,10 @@ export default function StepperHeader({
                   className={cn(
                     "h-11 w-11 rounded-full flex items-center justify-center border-2 transition-colors shrink-0",
                     completed
-                      ? "bg-[#FFAA33] border-[#FFAA33] text-black"
+                      ? "bg-[#b57cff] border-[#b57cff] text-[#12062b]"
                       : active
-                      ? "border-[#FFAA33] text-[#FFAA33] bg-transparent"
-                      : "border-neutral-300 dark:border-neutral-700 text-neutral-400 dark:text-neutral-500 bg-transparent"
+                        ? "border-[#b57cff] text-[#b57cff] bg-transparent"
+                        : "border-neutral-300 dark:border-neutral-700 text-neutral-400 dark:text-neutral-500 bg-transparent"
                   )}
                 >
                   {completed ? (
@@ -66,7 +66,9 @@ export default function StepperHeader({
                 <div
                   className={cn(
                     "h-0.5 flex-1 mx-2 -mt-6",
-                    completed ? "bg-[#FFAA33]" : "bg-neutral-300 dark:bg-neutral-700"
+                    completed
+                      ? "bg-[#b57cff]"
+                      : "bg-neutral-300 dark:bg-neutral-700"
                   )}
                 />
               )}

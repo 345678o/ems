@@ -1,0 +1,280 @@
+/*
+ * Light / dark for the night-aurora screens. Dark is the default token set
+ * in organizer.css; this file adds the shared extra tokens and a full light
+ * theme, switched by the app's <html class="light|dark"> (theme-provider).
+ * Selectors are `:root:not(.dark) .og …` so they out-rank the base rules.
+ */
+
+/* Extra tokens used by both themes. */
+.og {
+  --og-bad-text: #fca5a5;
+  --og-warn-text: #fcd34d;
+  --st-tier-1: #f4f4f5;
+  --st-tier-3: #c7c9d3;
+}
+
+/* Text sitting on artwork / purple cards stays light in both themes. */
+.og .st-slide-copy,
+.og .st-tile-copy,
+.og .st-wide,
+.og .st-pass-card {
+  --og-text: #fff;
+  --og-muted: rgba(255, 255, 255, 0.74);
+  color: var(--og-text);
+}
+
+:root:not(.dark) .og {
+  color-scheme: light;
+  --og-ink: #f6f4fc;
+  --og-ink-2: #eeeafb;
+  --og-glass: rgba(255, 255, 255, 0.72);
+  --og-glass-strong: rgba(255, 255, 255, 0.96);
+  --og-line: rgba(91, 33, 182, 0.13);
+  --og-line-strong: rgba(91, 33, 182, 0.3);
+  --og-text: #17133a;
+  --og-muted: #5b5683;
+  --og-dim: #8a85ab;
+  --og-glow: rgba(139, 92, 246, 0.28);
+  --og-paper: #ffffff;
+  --og-paper-2: #f4f1fd;
+  --og-paper-line: #e7e2f7;
+  --og-bad-text: #b91c1c;
+  --og-warn-text: #b45309;
+  --st-tier-1: #17133a;
+  --st-tier-3: #8b90a6;
+}
+:root:not(.dark) .og ::selection {
+  color: #fff;
+}
+
+/* Backdrop: soft lavender dawn instead of the night aurora. */
+:root:not(.dark) .og::before {
+  background:
+    radial-gradient(
+      120% 70% at 72% 118%,
+      rgba(168, 85, 247, 0.22) 0%,
+      rgba(129, 140, 248, 0.12) 36%,
+      transparent 66%
+    ),
+    radial-gradient(
+      70% 50% at 6% 106%,
+      rgba(236, 72, 153, 0.1) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      60% 40% at 92% -10%,
+      rgba(99, 102, 241, 0.12) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, #faf9ff 0%, var(--og-ink) 100%);
+}
+:root:not(.dark) .og::after {
+  background-image:
+    linear-gradient(rgba(91, 33, 182, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91, 33, 182, 0.05) 1px, transparent 1px);
+}
+
+/* Chrome: rail, top bar, menus. */
+:root:not(.dark) .og .og-rail {
+  background: rgba(255, 255, 255, 0.78);
+}
+:root:not(.dark) .og .og-rail-btn[aria-current="page"] {
+  color: var(--og-violet-ink);
+  background: rgba(139, 92, 246, 0.13);
+}
+:root:not(.dark) .og .og-rail-mark,
+:root:not(.dark) .og .st-logo i,
+:root:not(.dark) .og .og-brand i {
+  background: linear-gradient(135deg, #a855f7, #5b21b6);
+}
+:root:not(.dark) .og .st-top {
+  background: rgba(255, 255, 255, 0.8);
+}
+:root:not(.dark) .og .st-search input {
+  border: 1px solid var(--og-paper-line);
+  box-shadow: 0 4px 16px -10px rgba(91, 33, 182, 0.35);
+}
+:root:not(.dark) .og .st-icon:hover,
+:root:not(.dark) .og .st-head a:hover,
+:root:not(.dark) .og .og-link:hover,
+:root:not(.dark) .og .og-link:focus-visible,
+:root:not(.dark) .og .og-tabs button[aria-selected="true"] {
+  color: var(--og-text);
+}
+:root:not(.dark) .og .og-avatar {
+  color: #261b63;
+  box-shadow: 0 0 0 1px var(--og-line-strong);
+}
+:root:not(.dark) .og .st-menu,
+:root:not(.dark) .og .st-results,
+:root:not(.dark) .og .og-rail-btn > .og-tip {
+  box-shadow: 0 20px 50px -20px rgba(49, 30, 110, 0.35);
+}
+
+/* Surfaces. */
+:root:not(.dark) .og .og-glass {
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.88),
+    rgba(248, 245, 255, 0.78)
+  );
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 24px 50px -30px rgba(49, 30, 110, 0.35);
+}
+:root:not(.dark) .og .og-paper {
+  border: 1px solid var(--og-paper-line);
+  box-shadow: 0 8px 24px -18px rgba(49, 30, 110, 0.4);
+}
+:root:not(.dark) .og .og-role {
+  background: linear-gradient(170deg, #fff, #f3effd);
+}
+:root:not(.dark) .og .og-role-orb {
+  color: #261b63;
+  box-shadow:
+    0 0 0 6px rgba(139, 92, 246, 0.08),
+    0 10px 30px -10px rgba(139, 92, 246, 0.5);
+}
+:root:not(.dark) .og .og-create {
+  color: var(--og-muted);
+  border-color: rgba(91, 33, 182, 0.3);
+  background: rgba(255, 255, 255, 0.6);
+}
+:root:not(.dark) .og .og-create:hover,
+:root:not(.dark) .og .og-create:focus-visible {
+  color: var(--og-violet-ink);
+  background: rgba(139, 92, 246, 0.08);
+}
+:root:not(.dark) .og .og-create-plus {
+  color: #261b63;
+  background: #ede9fe;
+}
+:root:not(.dark) .og .og-card {
+  box-shadow: 0 14px 34px -22px rgba(49, 30, 110, 0.5);
+  border: 1px solid var(--og-paper-line);
+}
+:root:not(.dark) .og .og-skel {
+  background: linear-gradient(
+    100deg,
+    rgba(91, 33, 182, 0.05) 30%,
+    rgba(91, 33, 182, 0.11) 50%,
+    rgba(91, 33, 182, 0.05) 70%
+  );
+  background-size: 300% 100%;
+}
+
+/* Controls. */
+:root:not(.dark) .og .og-input,
+:root:not(.dark) .og .og-switch,
+:root:not(.dark) .og .og-ghost {
+  background: #fff;
+}
+:root:not(.dark) .og .og-ghost:hover {
+  background: #f4f1fd;
+}
+:root:not(.dark) .og .og-input::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+:root:not(.dark) .og .og-seg {
+  box-shadow:
+    0 0 0 1px var(--og-paper-line),
+    0 6px 18px -12px rgba(49, 30, 110, 0.4);
+}
+
+/* Notes. */
+:root:not(.dark) .og .og-note--err {
+  color: #991b1b;
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+:root:not(.dark) .og .og-note--ok {
+  color: #166534;
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+:root:not(.dark) .og .og-note--info {
+  color: #4c1d95;
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+}
+
+/* Auth + event page. */
+:root:not(.dark) .og .og-auth-title em {
+  background: linear-gradient(120deg, #17133a 10%, #7c3aed 60%, #a855f7);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+:root:not(.dark) .og .st-dash {
+  border-color: rgba(91, 33, 182, 0.25);
+  background: rgba(255, 255, 255, 0.6);
+}
+:root:not(.dark) .og .st-pass {
+  background: rgba(255, 255, 255, 0.7);
+}
+:root:not(.dark) .og .st-pass:hover:not(:disabled) {
+  background: #fff;
+}
+:root:not(.dark) .og .st-dots button {
+  background: rgba(91, 33, 182, 0.2);
+}
+:root:not(.dark) .og .st-dots button[aria-current="true"] {
+  background: var(--og-violet-2);
+}
+:root:not(.dark) .og .st-orb span:first-child {
+  box-shadow: 0 0 0 1px var(--og-line-strong);
+}
+:root:not(.dark) .og .st-cert {
+  border-color: var(--og-paper-line);
+}
+:root:not(.dark) .og .st-cert:hover {
+  border-color: var(--og-violet);
+}
+:root:not(.dark) .og .st-footer::before {
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(168, 85, 247, 0.12) 60%,
+    #f4f3f8
+  );
+}
+
+/* Older dz screens inside the frame: light tokens for them too. */
+:root:not(.dark) .og .dz {
+  --dz-bg: #f6f4fc;
+  --dz-surface-1: #ffffff;
+  --dz-surface-2: #f4f1fd;
+  --dz-surface-3: #ebe6fb;
+  --dz-border: rgba(91, 33, 182, 0.12);
+  --dz-border-strong: rgba(91, 33, 182, 0.24);
+  --dz-text: #17133a;
+  --dz-muted: #5b5683;
+  --dz-faint: #7a759c;
+  --dz-accent: #7c3aed;
+  color: var(--dz-text);
+}
+
+/* Theme switch on the sign-in screens (no top bar there). */
+.og .og-auth-theme {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--og-muted);
+  border: 1px solid var(--og-line);
+  background: var(--og-glass);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.og .og-auth-theme:hover {
+  color: var(--og-text);
+}
+.og .og-auth-theme:focus-visible {
+  outline: 2px solid var(--og-violet-2);
+  outline-offset: 2px;
+}

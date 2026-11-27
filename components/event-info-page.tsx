@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import { Anton } from "next/font/google";
-import { ReceiptText, FileText, Ticket as TicketIcon, Percent } from "lucide-react";
+import {
+  ReceiptText,
+  FileText,
+  Ticket as TicketIcon,
+  Percent,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import DetailsTab from "@/components/event-info/details-tab";
 import FormsTab from "@/components/event-info/forms-tab";
@@ -63,7 +68,9 @@ export function EventInfoPage({ event, onEventUpdate }: EventInfoPageProps) {
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-1">
           <ReceiptText className="w-6 h-6 text-blue-500" />
-          <h1 className={`${anton.className} text-white text-2xl tracking-wide`}>
+          <h1
+            className={`${anton.className} text-white text-2xl tracking-wide`}
+          >
             Event Info
           </h1>
         </div>

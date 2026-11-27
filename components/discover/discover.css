@@ -3,16 +3,17 @@
    Radius:    8px controls · 12px cards · 16px panels/hero.
    Glass is reserved for the sticky nav and chips sitting on top of artwork. */
 .dz {
-  --dz-bg: #0b0b0d;
-  --dz-surface-1: #141417;
-  --dz-surface-2: #1c1c21;
-  --dz-surface-3: #26262c;
-  --dz-border: rgba(255, 255, 255, 0.08);
-  --dz-border-strong: rgba(255, 255, 255, 0.14);
-  --dz-text: #f4f4f5;
-  --dz-muted: #a1a1aa;
-  --dz-faint: #8b8b94;
-  --dz-accent: #ff7a50;
+  /* Midnight navy + violet: same palette as the landing hero. */
+  --dz-bg: #060719;
+  --dz-surface-1: #0e0f2a;
+  --dz-surface-2: #15163a;
+  --dz-surface-3: #1d1e4a;
+  --dz-border: rgba(190, 160, 255, 0.1);
+  --dz-border-strong: rgba(190, 160, 255, 0.18);
+  --dz-text: #f4f2fb;
+  --dz-muted: #aaa6c4;
+  --dz-faint: #8d89aa;
+  --dz-accent: #b57cff;
   --dz-r-sm: var(--radius-control);
   --dz-r-md: var(--radius-card);
   --dz-r-lg: var(--radius-panel);
@@ -21,7 +22,7 @@
   background:
     radial-gradient(
       1200px 600px at 70% -10%,
-      rgba(255, 122, 80, 0.07),
+      rgba(181, 124, 255, 0.07),
       transparent 60%
     ),
     var(--dz-bg);
@@ -91,11 +92,11 @@
   /* Main call to action on a page; one per view */
   .dz-btn--accent {
     background: var(--dz-accent);
-    color: #1a0d06;
+    color: #12062b;
     font-weight: 600;
   }
   .dz-btn--accent:hover {
-    background: #ff8f6b;
+    background: #c79bff;
   }
   .dz-btn--ghost {
     background: rgba(255, 255, 255, 0.06);
@@ -135,11 +136,11 @@
   }
   .dz-input:focus,
   .dz-input:focus-within {
-    border-color: rgba(255, 122, 80, 0.7);
-    box-shadow: 0 0 0 3px rgba(255, 122, 80, 0.2);
+    border-color: rgba(181, 124, 255, 0.7);
+    box-shadow: 0 0 0 3px rgba(181, 124, 255, 0.2);
   }
   .dz :focus-visible {
-    outline: 2px solid rgba(255, 122, 80, 0.7);
+    outline: 2px solid rgba(181, 124, 255, 0.7);
     outline-offset: 2px;
   }
 
@@ -159,7 +160,7 @@
   }
   /* Chip sitting on top of artwork */
   .dz-dark-chip {
-    background: rgba(11, 11, 13, 0.6);
+    background: rgba(6, 7, 25, 0.6);
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -199,8 +200,8 @@
     background: linear-gradient(
       180deg,
       transparent 30%,
-      rgba(11, 11, 13, 0.55) 60%,
-      rgba(11, 11, 13, 0.92) 100%
+      rgba(6, 7, 25, 0.55) 60%,
+      rgba(6, 7, 25, 0.92) 100%
     );
   }
 
@@ -212,20 +213,20 @@
     background:
       linear-gradient(
         90deg,
-        rgba(11, 11, 13, 0.92) 0%,
-        rgba(11, 11, 13, 0.72) 35%,
-        rgba(11, 11, 13, 0.15) 70%,
+        rgba(6, 7, 25, 0.92) 0%,
+        rgba(6, 7, 25, 0.72) 35%,
+        rgba(6, 7, 25, 0.15) 70%,
         transparent 100%
       ),
-      linear-gradient(180deg, transparent 55%, rgba(11, 11, 13, 0.55) 100%);
+      linear-gradient(180deg, transparent 55%, rgba(6, 7, 25, 0.55) 100%);
   }
   @media (max-width: 767px) {
     .dz-hero-shade {
       background: linear-gradient(
         180deg,
-        rgba(11, 11, 13, 0.2) 0%,
-        rgba(11, 11, 13, 0.6) 40%,
-        rgba(11, 11, 13, 0.95) 100%
+        rgba(6, 7, 25, 0.2) 0%,
+        rgba(6, 7, 25, 0.6) 40%,
+        rgba(6, 7, 25, 0.95) 100%
       );
     }
   }
@@ -294,21 +295,21 @@
 .dz.dark {
   --background: transparent;
   --foreground: #f4f4f5;
-  --card: #141417;
+  --card: #0e0f2a;
   --card-foreground: #f4f4f5;
-  --popover: #1c1c21;
+  --popover: #15163a;
   --popover-foreground: #f4f4f5;
   --primary: #ffffff;
-  --primary-foreground: #111113;
-  --secondary: #1c1c21;
+  --primary-foreground: #0b0b20;
+  --secondary: #15163a;
   --secondary-foreground: #f4f4f5;
-  --muted: #1c1c21;
-  --muted-foreground: #a1a1aa;
-  --accent: #26262c;
+  --muted: #15163a;
+  --muted-foreground: #aaa6c4;
+  --accent: #1d1e4a;
   --accent-foreground: #f4f4f5;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.14);
-  --ring: rgba(255, 122, 80, 0.7);
+  --border: rgba(190, 160, 255, 0.1);
+  --input: rgba(190, 160, 255, 0.18);
+  --ring: rgba(181, 124, 255, 0.7);
 
   /* Design-system tokens (declared in app/globals.css) */
   --surface-1: var(--dz-surface-1);
@@ -330,4 +331,168 @@
   min-height: 0;
   padding: 0;
   background: none;
+}
+
+/* ---------- Filter cards (events page "Browse by type") ---------- */
+.fc-gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(150px, 1fr);
+  gap: 16px;
+  /* room so the hover scale + glow isn't clipped by the scroller */
+  padding: 14px 8px 18px;
+  margin: -14px -8px -18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fc-gallery::-webkit-scrollbar {
+  display: none;
+}
+.fc-card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  max-height: 300px;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  scroll-snap-align: start;
+  background: var(--dz-surface-2);
+  border: 1px solid var(--dz-border);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.4s,
+    border-color 0.4s;
+  animation: fc-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fc-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.fc-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    filter 0.5s,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fc-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(8, 8, 10, 0.85));
+  transition: background 0.4s;
+}
+.fc-body {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+}
+.fc-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* summary is collapsed until hover/focus */
+.fc-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(8px);
+  font-size: 12px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.85);
+  transition:
+    max-height 0.45s,
+    opacity 0.35s,
+    transform 0.4s;
+}
+.fc-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(8, 8, 10, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+@media (hover: hover) {
+  .fc-card:hover {
+    z-index: 1;
+    transform: scale(1.07);
+    border-color: var(--dz-accent);
+    box-shadow: 0 0 22px rgba(181, 124, 255, 0.55);
+  }
+}
+.fc-card:focus-visible {
+  z-index: 1;
+  transform: scale(1.07);
+  outline: none;
+  border-color: var(--dz-accent);
+  box-shadow: 0 0 22px rgba(181, 124, 255, 0.55);
+}
+.fc-card:hover img,
+.fc-card:focus-visible img {
+  filter: blur(6px) brightness(0.7);
+  transform: scale(1.08);
+}
+.fc-card:hover .fc-shade,
+.fc-card:focus-visible .fc-shade {
+  background: linear-gradient(
+    180deg,
+    rgba(8, 8, 10, 0.1),
+    rgba(8, 8, 10, 0.75)
+  );
+}
+.fc-card:hover .fc-text,
+.fc-card:focus-visible .fc-text {
+  max-height: 80px;
+  opacity: 1;
+  transform: none;
+}
+
+/* the selected type keeps a soft pulsing ring */
+.fc-card[aria-pressed="true"] {
+  border-color: var(--dz-accent);
+  animation:
+    fc-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both,
+    fc-pulse 2.4s ease-in-out 0.6s infinite;
+}
+@keyframes fc-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(181, 124, 255, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(181, 124, 255, 0.18);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-card,
+  .fc-card img,
+  .fc-text {
+    animation: none !important;
+    transition: none !important;
+  }
 }

@@ -441,7 +441,7 @@ export default function ReportStepCard({
           <Button
             onClick={() => completeStep(0)}
             disabled={!isActive || isSubmitting}
-            className="bg-orange-400 hover:bg-orange-500 text-white disabled:opacity-50"
+            className="bg-violet-500 hover:bg-violet-600 text-white disabled:opacity-50"
           >
             {isSubmitting ? "Submitting..." : "Submit Report"}
           </Button>

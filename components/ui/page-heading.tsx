@@ -28,9 +28,7 @@ function PageHeading({
       {...props}
     >
       <div className="min-w-0">
-        {eyebrow ? (
-          <p className="text-ui text-faint mb-1">{eyebrow}</p>
-        ) : null}
+        {eyebrow ? <p className="text-ui text-faint mb-1">{eyebrow}</p> : null}
         <h1 className="text-page-title font-semibold tracking-tight">
           {title}
         </h1>

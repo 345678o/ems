@@ -387,7 +387,7 @@ export default function UploadsStepCard({
             <Button
               onClick={() => completeStep(1)}
               disabled={!isActive || isSubmitting}
-              className="bg-orange-400 hover:bg-orange-500 text-white disabled:opacity-50"
+              className="bg-violet-500 hover:bg-violet-600 text-white disabled:opacity-50"
             >
               {isSubmitting ? "Uploading..." : "Confirm Upload"}
             </Button>

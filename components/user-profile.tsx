@@ -163,7 +163,7 @@ export function UserProfile() {
             className="size-24 rounded-full object-cover ring-1 ring-[var(--dz-border)]"
           />
         ) : (
-          <span className="grid size-24 place-items-center rounded-full bg-[var(--dz-accent)] text-3xl font-semibold text-[#1a0d06]">
+          <span className="grid size-24 place-items-center rounded-full bg-[var(--dz-accent)] text-3xl font-semibold text-[#12062b]">
             {displayName[0]?.toUpperCase()}
           </span>
         )}

@@ -42,7 +42,30 @@ function loggingFetch(input: RequestInfo | URL, init?: RequestInit) {
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+/**
+ * Some ISPs block *.supabase.co by DNS, so in the browser we talk to our own
+ * origin at /sb and app/sb/[...path]/route.ts forwards to Supabase.
+ * Set NEXT_PUBLIC_SUPABASE_PROXY=off to call Supabase directly.
+ */
+const useProxy =
+  typeof window !== "undefined" &&
+  process.env.NEXT_PUBLIC_SUPABASE_PROXY !== "off";
+const clientUrl = useProxy ? `${window.location.origin}/sb` : supabaseUrl;
+
+/**
+ * Public storage URLs built in the browser point at the /sb proxy on the
+ * current origin. Convert them to the real Supabase URL before saving them
+ * to the database, so stored links don't depend on localhost or this proxy.
+ */
+export function canonicalStorageUrl(url: string): string {
+  if (!useProxy || !supabaseUrl) return url;
+  const prefix = `${window.location.origin}/sb`;
+  return url.startsWith(prefix)
+    ? supabaseUrl.replace(/\/+$/, "") + url.slice(prefix.length)
+    : url;
+}
+
+export const supabase = createClient(clientUrl, supabaseAnonKey, {
   // Use the logging wrapper only during local development to avoid log noise
   // and the minor performance cost in production.
   global: {

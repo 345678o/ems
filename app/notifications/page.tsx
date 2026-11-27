@@ -53,7 +53,7 @@ const KIND_STYLES: Record<
   },
   reminder: {
     icon: Clock,
-    className: "bg-[rgba(255,117,71,0.14)] text-[var(--dz-accent)]",
+    className: "bg-[rgba(181,124,255,0.14)] text-[var(--dz-accent)]",
   },
   new: {
     icon: PlusCircle,

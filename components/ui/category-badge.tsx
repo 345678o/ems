@@ -1,11 +1,7 @@
 import { cn } from "@/lib/utils";
 
 export type EventCategory =
-  | "cultural"
-  | "tech"
-  | "sports"
-  | "workshop"
-  | "other";
+  "cultural" | "tech" | "sports" | "workshop" | "other";
 
 const CATEGORY_STYLES: Record<EventCategory, string> = {
   cultural: "bg-badge-cultural text-badge-cultural-foreground",

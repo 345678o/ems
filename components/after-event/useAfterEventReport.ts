@@ -4,7 +4,7 @@ import logger from "@/lib/logger";
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { Upload, FileText, Share2 } from "lucide-react";
-import { supabase } from "@/lib/supabase/browserClient";
+import { canonicalStorageUrl, supabase } from "@/lib/supabase/browserClient";
 import type { DbAfterEventReport } from "@/types/database";
 import { toast } from "sonner";
 import type {
@@ -319,7 +319,7 @@ export function useAfterEventReport(eventId: string) {
     if (error) throw error;
     const { data: pub } = supabase.storage.from(bucket).getPublicUrl(data.path);
     if (!pub.publicUrl) throw new Error("Failed to get public URL");
-    return pub.publicUrl;
+    return canonicalStorageUrl(pub.publicUrl);
   };
 
   // ── Upsert report row ──────────────────────────────────────────────────────

@@ -16,11 +16,11 @@ const nextConfig: NextConfig = {
       "hxcygmrgqrfjoggeuwnw.supabase.co",
     ],
   },
-  // /discover is the main landing UI; the old /home page is kept in the
-  // repo but every link and auth redirect that targets /home lands here.
+  // "/" (app/page.tsx) is the main landing page; the old /home page is kept
+  // in the repo but every link that targets /home lands on "/".
   async redirects() {
     return [
-      { source: "/home", destination: "/discover", permanent: false },
+      { source: "/home", destination: "/", permanent: false },
       // The profile's old "My Bookings" tab showed sample tickets; real
       // bookings live on /bookings now.
       {

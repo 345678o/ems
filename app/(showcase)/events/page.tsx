@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { CalendarPlus, X } from "lucide-react";
 import { HeroBanner } from "@/components/discover/HeroBanner";
 import { DiscoverEventCard } from "@/components/discover/DiscoverEventCard";
+import { FilterCards } from "@/components/discover/FilterCards";
 import {
   ErrorState,
   EventGridSkeleton,
@@ -28,6 +29,7 @@ function EventsView() {
   const { events, status, error, retry } = useEvents({ ascending: true });
   const loaded = status === "ready";
   const [filter, setFilter] = useState<Filter>("All");
+  const [category, setCategory] = useState<string | null>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   const [now] = useState(() => Date.now());
 
@@ -39,13 +41,14 @@ function EventsView() {
       events.filter((e) => {
         if (filter === "Upcoming" && !isUpcoming(e)) return false;
         if (filter === "Past" && isUpcoming(e)) return false;
+        if (category && eventCategory(e) !== category) return false;
         if (!q) return true;
         return [e.name, e.description, e.club?.name, e.theme, e.venue]
           .filter(Boolean)
           .some((v) => v!.toLowerCase().includes(q));
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events, filter, q]
+    [events, filter, q, category]
   );
 
   // Hero cycles through what's coming up next (or the latest if nothing is).
@@ -102,11 +105,24 @@ function EventsView() {
         onNext={spotlight.length > 1 ? () => step(1) : undefined}
       />
 
+      {loaded && (
+        <FilterCards
+          events={events}
+          now={now}
+          active={category}
+          onSelect={setCategory}
+        />
+      )}
+
       <section>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h2 className="text-lg font-semibold">
-              {q ? `Results for “${q}”` : "All events"}
+              {q
+                ? `Results for “${q}”`
+                : category
+                  ? `${category} events`
+                  : "All events"}
             </h2>
             {q && (
               <Link

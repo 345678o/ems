@@ -2,7 +2,8 @@ import type React from "react";
 import type { Metadata } from "next";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
-import { ShowcaseFrame } from "@/components/discover/ShowcaseFrame";
+import { Outfit } from "next/font/google";
+import "@/components/dashboard/dashboard.css";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 
 export const metadata: Metadata = {
@@ -10,6 +11,18 @@ export const metadata: Metadata = {
   description: "Your personal event dashboard",
 };
 
+// Variable font on purpose: fixed weight lists get Google "l/font?kit=" URLs
+// that Turbopack can't load ("queries have exactly one entry").
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: "variable",
+  variable: "--font-pd",
+});
+
+/**
+ * The dashboard has its own full-screen frame (curved rail + top bar), so it
+ * skips the shared ShowcaseFrame sidebar.
+ */
 export default async function DashboardLayout({
   children,
 }: Readonly<{
@@ -22,5 +35,5 @@ export default async function DashboardLayout({
     redirect("/register?callbackUrl=/dashboard");
   }
 
-  return <ShowcaseFrame>{children}</ShowcaseFrame>;
+  return <div className={outfit.variable}>{children}</div>;
 }

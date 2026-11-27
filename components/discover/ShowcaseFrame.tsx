@@ -1,26 +1,19 @@
 import type React from "react";
-import { Inter } from "next/font/google";
 import "@/components/discover/discover.css";
-import { DiscoverShell } from "@/components/discover/DiscoverShell";
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-dz" });
+import { StudentFrame } from "@/components/student/StudentFrame";
+import { AppShell } from "@/components/shell/AppShell";
 
 /**
- * Dark app frame (sidebar + content) shared by every student-facing route
- * group: the public showcase pages and the signed-in pages (dashboard,
- * notifications, profile).
+ * The app frame for every signed-in area and the public pages: night-aurora
+ * backdrop, labelled rail (menu per role) and top bar. Older screens built
+ * on the dz theme keep their tokens through the inner `dz` wrapper.
  */
-export function ShowcaseFrame({
-  children,
-  bare,
-}: {
-  children: React.ReactNode;
-  /** Regex source for paths shown without the sidebar (see DiscoverShell). */
-  bare?: string;
-}) {
+export function ShowcaseFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className={inter.variable}>
-      <DiscoverShell bare={bare}>{children}</DiscoverShell>
-    </div>
+    <StudentFrame>
+      <AppShell>
+        <div className="dz st-page">{children}</div>
+      </AppShell>
+    </StudentFrame>
   );
 }

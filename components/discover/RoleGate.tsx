@@ -10,6 +10,7 @@ import {
   useUserRoleState,
   type UserRole,
 } from "@/components/discover/useUserRole";
+import { useDemoRole } from "@/lib/demo";
 
 /**
  * Shows its children only to signed-in users whose role is in `allow`.
@@ -27,15 +28,27 @@ export function RoleGate({
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const { role, status: roleStatus } = useUserRoleState(session?.user?.email);
-  const allowed = role !== null && allow.includes(role);
+  // A click-through demo (lib/demo.ts) opens the page view-only.
+  const demoRole = useDemoRole();
+  const demo = demoRole !== null && allow.includes(demoRole);
+  const allowed = demo || (role !== null && allow.includes(role));
 
   useEffect(() => {
+    if (demo) return;
     if (status === "unauthenticated") {
-      router.replace(`/register?callbackUrl=${encodeURIComponent(pathname)}`);
+      // Each area's own sign-in page; any account can use any of them.
+      const portal = allow.includes("club")
+        ? "club"
+        : allow.includes("admin")
+          ? "admin"
+          : "student";
+      router.replace(
+        `/login/${portal}?callbackUrl=${encodeURIComponent(pathname)}`
+      );
     } else if (roleStatus === "ready" && role && !allow.includes(role)) {
       router.replace(ROLE_HOME[role]);
     }
-  }, [status, roleStatus, role, allow, pathname, router]);
+  }, [demo, status, roleStatus, role, allow, pathname, router]);
 
   if (allowed) return <>{children}</>;
 

@@ -100,3 +100,8 @@ export function created<T>(data?: T): NextResponse<ApiSuccessBody<T>> {
     status: 201,
   });
 }
+
+/** 409 Conflict — request is valid but the resource's state forbids it. */
+export function conflict(message: string): NextResponse<ApiErrorBody> {
+  return NextResponse.json({ error: message }, { status: 409 });
+}

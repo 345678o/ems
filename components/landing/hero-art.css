@@ -1,0 +1,238 @@
+/* Shared hero art: purple sky, dark bowl, twinkles, wireframe range and the
+   chrome star. Used by the landing page and the sign-in page. */
+
+/* ───────────────────────── Hero ───────────────────────── */
+
+/* Purple → indigo sky, drifting slowly. */
+.lp-hero-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -5;
+  background:
+    radial-gradient(
+      60% 55% at 18% 0%,
+      rgba(98, 40, 170, 0.95),
+      transparent 70%
+    ),
+    radial-gradient(
+      55% 60% at 92% 12%,
+      rgba(58, 78, 190, 0.9),
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 45% at 58% 22%,
+      rgba(150, 70, 220, 0.75),
+      transparent 70%
+    ),
+    linear-gradient(110deg, #1d0d4a 0%, #4b2391 45%, #2e3896 100%);
+  background-size: 140% 140%;
+  animation: lp-sky 18s ease-in-out infinite alternate;
+}
+
+/* The big dark bowl. Its rim glows violet on the inside. */
+.lp-hero-arc {
+  position: absolute;
+  z-index: -4;
+  left: -22%;
+  top: 13%;
+  bottom: -40%;
+  width: 150%;
+  /* Only the top edge curves; the bowl runs past the bottom of the hero,
+     so tall screens never see its lower edge. */
+  border-radius: 50% 50% 0 0 / 40vw 40vw 0 0;
+  background: linear-gradient(180deg, #090a2a 0%, #04051a 22%);
+  box-shadow:
+    inset 0 70px 110px -30px rgba(170, 90, 255, 0.55),
+    inset 0 18px 36px -10px rgba(200, 140, 255, 0.35),
+    0 -40px 140px -20px rgba(120, 60, 230, 0.45);
+  transform: rotate(9deg);
+  transform-origin: 50% 0;
+  animation:
+    lp-arc-in 1.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+    lp-arc-breathe 9s 1.6s ease-in-out infinite;
+}
+
+/* Paper-like grain over the sky, like the reference print. */
+.lp-hero-grain {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.lp-hero-twinkles {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+}
+.lp-hero-twinkles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #f1e4ff;
+  box-shadow: 0 0 8px 2px rgba(210, 160, 255, 0.7);
+  opacity: 0;
+  animation: lp-twinkle 4.5s var(--d, 0s) ease-in-out infinite;
+}
+
+.lp-hero-terrain {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -2;
+  width: 100%;
+  height: min(46%, 560px);
+  animation: lp-terrain-in 2s 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.lp-hero-fade {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: -1;
+  height: 14%;
+  background: linear-gradient(to top, var(--dz-bg, #060719), transparent);
+  pointer-events: none;
+}
+.lp-star-tilt {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(-16deg);
+  animation: lp-star-float 7s 1.6s ease-in-out infinite;
+}
+.lp-star-ring {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: lp-ring-wobble 8s linear infinite;
+}
+.lp-star-needles {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: lp-needles 3.2s ease-in-out infinite;
+}
+.lp-star-body {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lp-star-pulse 4s ease-in-out infinite;
+}
+
+/* Short screens: lower, flatter range so it never runs into the copy. */
+@media (max-height: 820px) and (min-width: 641px) {
+  .lp-hero-terrain {
+    height: min(36%, 560px);
+  }
+}
+
+@media (max-width: 640px) {
+  .lp-hero-arc {
+    left: -70%;
+    width: 240%;
+    top: 14%;
+    border-radius: 50% 50% 0 0 / 60vw 60vw 0 0;
+  }
+  .lp-hero-terrain {
+    height: 32%;
+  }
+}
+
+@keyframes lp-sky {
+  to {
+    background-position: 100% 60%;
+  }
+}
+@keyframes lp-arc-in {
+  from {
+    opacity: 0;
+    transform: rotate(9deg) translateY(12%) scale(0.92);
+  }
+}
+@keyframes lp-arc-breathe {
+  50% {
+    transform: rotate(8deg) scale(1.025);
+    box-shadow:
+      inset 0 90px 130px -30px rgba(185, 100, 255, 0.7),
+      inset 0 22px 40px -10px rgba(215, 160, 255, 0.45),
+      0 -50px 160px -20px rgba(130, 70, 240, 0.55);
+  }
+}
+@keyframes lp-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+}
+@keyframes lp-terrain-in {
+  from {
+    opacity: 0;
+    transform: translateY(18%);
+  }
+}
+@keyframes lp-star-in {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-200deg);
+  }
+}
+@keyframes lp-star-float {
+  0%,
+  100% {
+    transform: rotate(-16deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-10deg) translateY(-9px);
+  }
+}
+@keyframes lp-ring-wobble {
+  0% {
+    transform: rotate(0deg) scaleY(1);
+  }
+  25% {
+    transform: rotate(90deg) scaleY(0.86);
+  }
+  50% {
+    transform: rotate(180deg) scaleY(1);
+  }
+  75% {
+    transform: rotate(270deg) scaleY(0.86);
+  }
+  100% {
+    transform: rotate(360deg) scaleY(1);
+  }
+}
+@keyframes lp-needles {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+}
+@keyframes lp-star-pulse {
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-hero-sky,
+  .lp-hero-arc,
+  .lp-hero-twinkles span,
+  .lp-hero-terrain,
+  .lp-star-tilt,
+  .lp-star-ring,
+  .lp-star-needles,
+  .lp-star-body {
+    animation: none;
+  }
+}

@@ -141,7 +141,9 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-1">
           <ChartLine className="w-6 h-6 text-blue-500" />
-          <h1 className={`${anton.className} text-white text-2xl tracking-wide`}>
+          <h1
+            className={`${anton.className} text-white text-2xl tracking-wide`}
+          >
             Analytics
           </h1>
         </div>
@@ -151,7 +153,9 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
       {/* Event Transaction Section */}
       <Card className="bg-neutral-900 border-neutral-700 mb-6">
         <CardHeader>
-          <CardTitle className={`${anton.className} text-white text-lg tracking-wide`}>
+          <CardTitle
+            className={`${anton.className} text-white text-lg tracking-wide`}
+          >
             Event Transaction
           </CardTitle>
           <p className="text-neutral-400 text-sm">
@@ -199,11 +203,15 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
                 <h3 className="text-sm text-neutral-400 mb-1">
                   Total Registrations
                 </h3>
-                <p className={`${anton.className} text-2xl text-white`}>{totalRegistrations}</p>
+                <p className={`${anton.className} text-2xl text-white`}>
+                  {totalRegistrations}
+                </p>
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
                 <h3 className="text-sm text-neutral-400 mb-1">Today's Sale</h3>
-                <p className={`${anton.className} text-2xl text-white`}>{formatCurrency(0)}</p>
+                <p className={`${anton.className} text-2xl text-white`}>
+                  {formatCurrency(0)}
+                </p>
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
                 <h3 className="text-sm text-neutral-400 mb-1">Total Sale</h3>
@@ -212,12 +220,18 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
                 </p>
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
-                <h3 className="text-sm text-neutral-400 mb-1">Today's Refunds</h3>
-                <p className={`${anton.className} text-2xl text-white`}>{formatCurrency(0)}</p>
+                <h3 className="text-sm text-neutral-400 mb-1">
+                  Today's Refunds
+                </h3>
+                <p className={`${anton.className} text-2xl text-white`}>
+                  {formatCurrency(0)}
+                </p>
               </Card>
               <Card className="bg-neutral-800 border-neutral-700 p-4">
                 <h3 className="text-sm text-neutral-400 mb-1">Total Refunds</h3>
-                <p className={`${anton.className} text-2xl text-white`}>{formatCurrency(0)}</p>
+                <p className={`${anton.className} text-2xl text-white`}>
+                  {formatCurrency(0)}
+                </p>
               </Card>
             </div>
           </div>
@@ -229,7 +243,11 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
         {/* Recent Transactions */}
         <Card className="bg-neutral-900 border-neutral-700">
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className={`${anton.className} text-white tracking-wide`}>Recent Transactions</CardTitle>
+            <CardTitle
+              className={`${anton.className} text-white tracking-wide`}
+            >
+              Recent Transactions
+            </CardTitle>
             <Button
               variant="outline"
               size="sm"
@@ -290,7 +308,11 @@ export function AnalyticsPage({ event }: AnalyticsPageProps) {
         {/* Tickets Status */}
         <Card className="bg-neutral-900 border-neutral-700">
           <CardHeader>
-            <CardTitle className={`${anton.className} text-white tracking-wide`}>Tickets Status</CardTitle>
+            <CardTitle
+              className={`${anton.className} text-white tracking-wide`}
+            >
+              Tickets Status
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">

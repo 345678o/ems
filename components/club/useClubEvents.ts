@@ -33,7 +33,7 @@ export function useClubEvents(sessionUserId: string | null) {
       const { data: selfData, error: selfErr } = await supabase
         .from("events")
         .select(
-          "id, name, start_datetime, end_datetime, event_type, status, created_at, clubs(owner_id), club_id"
+          "id, name, start_datetime, end_datetime, event_type, status, created_at, banners, venue, hosted, clubs(owner_id), club_id"
         )
         .eq("hosted", "self")
         .eq("club_id", sessionUserId)

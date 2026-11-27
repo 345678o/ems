@@ -7,6 +7,7 @@
  */
 
 import { createClient } from "@supabase/supabase-js";
+import { supabaseFetch } from "@/lib/supabase/resilient-fetch";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -30,4 +31,6 @@ export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
     persistSession: false,
     autoRefreshToken: false,
   },
+  // Survives ISP DNS blocking of *.supabase.co (see resilient-fetch.ts).
+  global: { fetch: supabaseFetch },
 });

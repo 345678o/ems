@@ -11,6 +11,8 @@ export interface ClubEvent {
   quarter?: string;
   date_range?: string;
   hosted?: string;
+  venue?: string | null;
+  banners?: Record<string, string> | null;
 }
 
 export interface CalendarEvent {

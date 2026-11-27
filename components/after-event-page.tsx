@@ -45,7 +45,7 @@ export function AfterEventPage({ eventId }: AfterEventPageProps) {
       <div className="sticky top-18 z-40 bg-white dark:bg-[#141414] border-b border-neutral-200 dark:border-neutral-800">
         <div className="px-6 pt-6">
           <div className="flex items-center gap-3 mb-6">
-            <CalendarCheck className="w-6 h-6 text-[#FFAA33]" />
+            <CalendarCheck className="w-6 h-6 text-[#b57cff]" />
             <h1
               className={`${anton.className} text-neutral-900 dark:text-white text-2xl tracking-wide`}
             >

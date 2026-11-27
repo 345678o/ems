@@ -8,7 +8,7 @@
 import logger from "@/lib/logger";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { partnerConvertSchema } from "@/lib/api/schemas";
 import {
   notFound,
@@ -29,7 +29,7 @@ export async function PATCH(req: Request) {
   const parsed = partnerConvertSchema.safeParse(body);
   if (!parsed.success) return validationError(parsed.error.issues);
 
-  const supabase = await createClient();
+  const supabase = supabaseAdmin;
 
   // ── 3. Load user row ───────────────────────────────────────────────────────
   const { data: user, error: userErr } = await supabase
@@ -57,6 +57,7 @@ export async function PATCH(req: Request) {
 
   // ── 5. Upsert club row ─────────────────────────────────────────────────────
   const displayName =
+    parsed.data.club_name ||
     user.full_name ||
     session.user.name ||
     (user.email ? user.email.split("@")[0] : "New Club");

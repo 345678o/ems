@@ -33,23 +33,33 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { 
-  Eye, 
-  Plus, 
-  Search, 
-  Trash2, 
-  CheckCircle2, 
-  XCircle, 
-  Calendar as CalendarIcon, 
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Eye,
+  Plus,
+  Search,
+  Trash2,
+  CheckCircle2,
+  XCircle,
+  Calendar as CalendarIcon,
   List,
   Clock,
   MapPin,
-  Users
+  Users,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase/browserClient";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
-import { format, parseISO, isWithinInterval, startOfMonth, endOfMonth } from "date-fns";
+import {
+  format,
+  parseISO,
+  isWithinInterval,
+  startOfMonth,
+  endOfMonth,
+} from "date-fns";
 
 interface EventData {
   id: string;
@@ -76,14 +86,18 @@ export function EnhancedEventCalendar({
   actionsSlot?: HTMLElement | null;
 } = {}) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedSemester, setSelectedSemester] = useState("semester-1-quarter-1");
+  const [selectedSemester, setSelectedSemester] = useState(
+    "semester-1-quarter-1"
+  );
   const [events, setEvents] = useState<EventData[]>([]);
   // Keep a failed fetch apart from "no events" so the page can say so.
   const [eventsStatus, setEventsStatus] = useState<
     "loading" | "error" | "ready"
   >("loading");
   const [eventsError, setEventsError] = useState<string | null>(null);
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
+    new Date()
+  );
   const [selectedMonth, setSelectedMonth] = useState<Date>(new Date());
   const [activeView, setActiveView] = useState<"calendar" | "list">("calendar");
 
@@ -108,7 +122,8 @@ export function EnhancedEventCalendar({
 
   // Calendar view states
   const [eventDetailsDialog, setEventDetailsDialog] = useState(false);
-  const [selectedEventForDetails, setSelectedEventForDetails] = useState<EventData | null>(null);
+  const [selectedEventForDetails, setSelectedEventForDetails] =
+    useState<EventData | null>(null);
 
   const filteredEvents = events.filter((event) =>
     event.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -120,19 +135,25 @@ export function EnhancedEventCalendar({
     const eventDate = parseISO(event.start_datetime);
     return isWithinInterval(eventDate, {
       start: startOfMonth(selectedMonth),
-      end: endOfMonth(selectedMonth)
+      end: endOfMonth(selectedMonth),
     });
   });
 
   // Get events for selected date
-  const selectedDateEvents = selectedDate ? events.filter((event) => {
-    if (!event.start_datetime) return false;
-    const eventDate = parseISO(event.start_datetime);
-    return format(eventDate, 'yyyy-MM-dd') === format(selectedDate, 'yyyy-MM-dd');
-  }) : [];
+  const selectedDateEvents = selectedDate
+    ? events.filter((event) => {
+        if (!event.start_datetime) return false;
+        const eventDate = parseISO(event.start_datetime);
+        return (
+          format(eventDate, "yyyy-MM-dd") === format(selectedDate, "yyyy-MM-dd")
+        );
+      })
+    : [];
 
   const handleDeleteEvent = async (eventId: string) => {
-    const ok = window.confirm("Are you sure you want to delete this event? This action cannot be undone.");
+    const ok = window.confirm(
+      "Are you sure you want to delete this event? This action cannot be undone."
+    );
     if (!ok) return;
     const { error } = await supabase.from("events").delete().eq("id", eventId);
     if (error) {
@@ -170,7 +191,7 @@ export function EnhancedEventCalendar({
     return events.filter((event) => {
       if (!event.start_datetime) return false;
       const eventDate = parseISO(event.start_datetime);
-      return format(eventDate, 'yyyy-MM-dd') === format(date, 'yyyy-MM-dd');
+      return format(eventDate, "yyyy-MM-dd") === format(date, "yyyy-MM-dd");
     });
   };
 
@@ -179,7 +200,7 @@ export function EnhancedEventCalendar({
     const dayEvents = getEventsForDate(date);
     return (
       <div className="w-full h-full flex flex-col items-center justify-center">
-        <span className="text-sm">{format(date, 'd')}</span>
+        <span className="text-sm">{format(date, "d")}</span>
         {dayEvents.length > 0 && (
           <div className="flex gap-0.5 mt-0.5 flex-wrap">
             {dayEvents.slice(0, 3).map((event, index) => (
@@ -208,7 +229,8 @@ export function EnhancedEventCalendar({
 
       let query = supabase
         .from("events")
-        .select(`
+        .select(
+          `
           id, 
           name, 
           additional_details, 
@@ -223,7 +245,8 @@ export function EnhancedEventCalendar({
           status,
           event_type,
           clubs(name)
-        `)
+        `
+        )
         .eq("hosted", "iic")
         .order("start_datetime", { ascending: true });
 
@@ -292,8 +315,16 @@ export function EnhancedEventCalendar({
   const handleSubmit = async () => {
     setSubmitError(null);
     setSubmitSuccess(null);
-    const { title, description, semesterQuarter, clubId, venue, startDate, endDate } = form;
-    
+    const {
+      title,
+      description,
+      semesterQuarter,
+      clubId,
+      venue,
+      startDate,
+      endDate,
+    } = form;
+
     if (!title || !description || !semesterQuarter || !clubId) {
       setSubmitError("Please fill all required fields.");
       return;
@@ -306,7 +337,9 @@ export function EnhancedEventCalendar({
     try {
       setSubmitting(true);
       const startDateTime = startDate ? new Date(startDate) : new Date();
-      const endDateTime = endDate ? new Date(endDate) : new Date(startDateTime.getTime() + 60 * 60 * 1000);
+      const endDateTime = endDate
+        ? new Date(endDate)
+        : new Date(startDateTime.getTime() + 60 * 60 * 1000);
 
       const payload: Record<string, any> = {
         name: title,
@@ -325,20 +358,20 @@ export function EnhancedEventCalendar({
         description: description,
         date_range: getDateRange(semesterQuarter).replace(" - ", "-"),
       };
-      
+
       const { error } = await supabase.from("events").insert(payload);
       if (error) throw error;
-      
+
       setSubmitSuccess("Event created successfully.");
       setOpen(false);
-      setForm({ 
-        title: "", 
-        description: "", 
-        semesterQuarter: "", 
-        clubId: "", 
+      setForm({
+        title: "",
+        description: "",
+        semesterQuarter: "",
+        clubId: "",
         venue: "",
         startDate: "",
-        endDate: ""
+        endDate: "",
       });
       fetchEvents();
     } catch (e: any) {
@@ -353,28 +386,36 @@ export function EnhancedEventCalendar({
       <div className="mb-6">
         {(() => {
           const actions = (
-          <div className="flex flex-wrap items-center gap-2">
-            <Tabs value={activeView} onValueChange={(v) => setActiveView(v as "calendar" | "list")}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="calendar" className="flex items-center gap-2">
-                  <CalendarIcon className="w-4 h-4" />
-                  Calendar
-                </TabsTrigger>
-                <TabsTrigger value="list" className="flex items-center gap-2">
-                  <List className="w-4 h-4" />
-                  List
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Button
-              onClick={openAddDialog}
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Event
-            </Button>
-          </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Tabs
+                value={activeView}
+                onValueChange={(v) => setActiveView(v as "calendar" | "list")}
+              >
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger
+                    value="calendar"
+                    className="flex items-center gap-2"
+                  >
+                    <CalendarIcon className="w-4 h-4" />
+                    Calendar
+                  </TabsTrigger>
+                  <TabsTrigger value="list" className="flex items-center gap-2">
+                    <List className="w-4 h-4" />
+                    List
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Button onClick={openAddDialog}>
+                <Plus className="w-4 h-4 mr-2" />
+                Add Event
+              </Button>
+            </div>
           );
-          return actionsSlot ? createPortal(actions, actionsSlot) : <div className="flex justify-end mb-4">{actions}</div>;
+          return actionsSlot ? (
+            createPortal(actions, actionsSlot)
+          ) : (
+            <div className="flex justify-end mb-4">{actions}</div>
+          );
         })()}
 
         <div className="flex gap-4 mb-6 flex-wrap">
@@ -383,14 +424,25 @@ export function EnhancedEventCalendar({
               <SelectValue placeholder="Select Semester" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="semester-1-quarter-1">Semester 1 - Quarter 1</SelectItem>
-              <SelectItem value="semester-1-quarter-2">Semester 1 - Quarter 2</SelectItem>
-              <SelectItem value="semester-2-quarter-3">Semester 2 - Quarter 3</SelectItem>
-              <SelectItem value="semester-2-quarter-4">Semester 2 - Quarter 4</SelectItem>
+              <SelectItem value="semester-1-quarter-1">
+                Semester 1 - Quarter 1
+              </SelectItem>
+              <SelectItem value="semester-1-quarter-2">
+                Semester 1 - Quarter 2
+              </SelectItem>
+              <SelectItem value="semester-2-quarter-3">
+                Semester 2 - Quarter 3
+              </SelectItem>
+              <SelectItem value="semester-2-quarter-4">
+                Semester 2 - Quarter 4
+              </SelectItem>
             </SelectContent>
           </Select>
 
-          <Select value={selectedClubId || "all"} onValueChange={(v) => setSelectedClubId(v === "all" ? "" : v)}>
+          <Select
+            value={selectedClubId || "all"}
+            onValueChange={(v) => setSelectedClubId(v === "all" ? "" : v)}
+          >
             <SelectTrigger className="w-72 bg-white dark:bg-neutral-800 border-neutral-200 dark:border-neutral-700">
               <SelectValue
                 placeholder={
@@ -409,7 +461,9 @@ export function EnhancedEventCalendar({
                   <div className="flex items-center gap-2">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={c.avatar_url || ""} alt={c.name} />
-                      <AvatarFallback>{c.name.charAt(0).toUpperCase()}</AvatarFallback>
+                      <AvatarFallback>
+                        {c.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
                     </Avatar>
                     <span>{c.name}</span>
                   </div>
@@ -460,7 +514,10 @@ export function EnhancedEventCalendar({
                   month={selectedMonth}
                   onMonthChange={setSelectedMonth}
                   className="w-full rounded-md border"
-                  classNames={{ root: "w-full", day: "relative w-full p-0 text-center group/day select-none" }}
+                  classNames={{
+                    root: "w-full",
+                    day: "relative w-full p-0 text-center group/day select-none",
+                  }}
                   components={{
                     DayButton: ({ day, ...props }) => (
                       <button
@@ -470,7 +527,7 @@ export function EnhancedEventCalendar({
                       >
                         <DayContent date={day.date} />
                       </button>
-                    )
+                    ),
                   }}
                 />
               </CardContent>
@@ -482,7 +539,10 @@ export function EnhancedEventCalendar({
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">
-                  Events for {selectedDate ? format(selectedDate, 'MMMM d, yyyy') : 'Select a date'}
+                  Events for{" "}
+                  {selectedDate
+                    ? format(selectedDate, "MMMM d, yyyy")
+                    : "Select a date"}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -494,12 +554,19 @@ export function EnhancedEventCalendar({
                   </p>
                 ) : (
                   selectedDateEvents.map((event) => (
-                    <Card key={event.id} className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-3" onClick={() => handleViewEventDetails(event)}>
+                    <Card
+                      key={event.id}
+                      className="cursor-pointer hover:shadow-md transition-shadow"
+                    >
+                      <CardContent
+                        className="p-3"
+                        onClick={() => handleViewEventDetails(event)}
+                      >
                         <h4 className="font-medium mb-1">{event.title}</h4>
                         <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                           <Clock className="w-3 h-3" />
-                          {event.start_datetime && format(parseISO(event.start_datetime), 'h:mm a')}
+                          {event.start_datetime &&
+                            format(parseISO(event.start_datetime), "h:mm a")}
                         </div>
                         {event.venue && (
                           <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
@@ -540,20 +607,32 @@ export function EnhancedEventCalendar({
               <TableBody>
                 {filteredEvents.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                      {eventsStatus === "loading" ? "Loading events…" : "No events found"}
+                    <TableCell
+                      colSpan={6}
+                      className="text-center text-muted-foreground py-8"
+                    >
+                      {eventsStatus === "loading"
+                        ? "Loading events…"
+                        : "No events found"}
                     </TableCell>
                   </TableRow>
                 ) : (
                   filteredEvents.map((event) => (
                     <TableRow key={event.id}>
-                      <TableCell className="font-medium">{event.title}</TableCell>
+                      <TableCell className="font-medium">
+                        {event.title}
+                      </TableCell>
                       <TableCell>
                         {event.start_datetime && (
                           <div>
-                            <div>{format(parseISO(event.start_datetime), 'MMM d, yyyy')}</div>
+                            <div>
+                              {format(
+                                parseISO(event.start_datetime),
+                                "MMM d, yyyy"
+                              )}
+                            </div>
                             <div className="text-sm text-muted-foreground">
-                              {format(parseISO(event.start_datetime), 'h:mm a')}
+                              {format(parseISO(event.start_datetime), "h:mm a")}
                             </div>
                           </div>
                         )}
@@ -606,31 +685,43 @@ export function EnhancedEventCalendar({
                 placeholder="Enter event title"
               />
             </div>
-            
+
             <div>
-              <label className="text-sm font-medium mb-1 block">Description *</label>
+              <label className="text-sm font-medium mb-1 block">
+                Description *
+              </label>
               <Input
                 value={form.description}
-                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, description: e.target.value })
+                }
                 placeholder="Enter event description"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-sm font-medium mb-1 block">Start Date</label>
+                <label className="text-sm font-medium mb-1 block">
+                  Start Date
+                </label>
                 <Input
                   type="datetime-local"
                   value={form.startDate}
-                  onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, startDate: e.target.value })
+                  }
                 />
               </div>
               <div>
-                <label className="text-sm font-medium mb-1 block">End Date</label>
+                <label className="text-sm font-medium mb-1 block">
+                  End Date
+                </label>
                 <Input
                   type="datetime-local"
                   value={form.endDate}
-                  onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+                  onChange={(e) =>
+                    setForm({ ...form, endDate: e.target.value })
+                  }
                 />
               </div>
             </div>
@@ -643,9 +734,11 @@ export function EnhancedEventCalendar({
                 placeholder="Enter venue"
               />
             </div>
-            
+
             <div>
-              <label className="text-sm font-medium mb-1 block">Semester & Quarter *</label>
+              <label className="text-sm font-medium mb-1 block">
+                Semester & Quarter *
+              </label>
               <Select
                 value={form.semesterQuarter}
                 onValueChange={(v) => setForm({ ...form, semesterQuarter: v })}
@@ -654,14 +747,22 @@ export function EnhancedEventCalendar({
                   <SelectValue placeholder="Select semester and quarter" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="semester-1-quarter-1">Semester 1 - Quarter 1</SelectItem>
-                  <SelectItem value="semester-1-quarter-2">Semester 1 - Quarter 2</SelectItem>
-                  <SelectItem value="semester-2-quarter-3">Semester 2 - Quarter 3</SelectItem>
-                  <SelectItem value="semester-2-quarter-4">Semester 2 - Quarter 4</SelectItem>
+                  <SelectItem value="semester-1-quarter-1">
+                    Semester 1 - Quarter 1
+                  </SelectItem>
+                  <SelectItem value="semester-1-quarter-2">
+                    Semester 1 - Quarter 2
+                  </SelectItem>
+                  <SelectItem value="semester-2-quarter-3">
+                    Semester 2 - Quarter 3
+                  </SelectItem>
+                  <SelectItem value="semester-2-quarter-4">
+                    Semester 2 - Quarter 4
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
-            
+
             <div>
               <label className="text-sm font-medium mb-1 block">Club *</label>
               <Select
@@ -670,14 +771,14 @@ export function EnhancedEventCalendar({
               >
                 <SelectTrigger>
                   <SelectValue
-                placeholder={
-                  isLoadingClubs
-                    ? "Loading..."
-                    : clubsFailed
-                      ? "Clubs unavailable"
-                      : "Select a club"
-                }
-              />
+                    placeholder={
+                      isLoadingClubs
+                        ? "Loading..."
+                        : clubsFailed
+                          ? "Clubs unavailable"
+                          : "Select a club"
+                    }
+                  />
                 </SelectTrigger>
                 <SelectContent>
                   {clubs.map((c) => (
@@ -685,7 +786,9 @@ export function EnhancedEventCalendar({
                       <div className="flex items-center gap-2">
                         <Avatar className="h-6 w-6">
                           <AvatarImage src={c.avatar_url || ""} alt={c.name} />
-                          <AvatarFallback>{c.name.charAt(0).toUpperCase()}</AvatarFallback>
+                          <AvatarFallback>
+                            {c.name.charAt(0).toUpperCase()}
+                          </AvatarFallback>
                         </Avatar>
                         <span>{c.name}</span>
                       </div>
@@ -695,11 +798,17 @@ export function EnhancedEventCalendar({
               </Select>
             </div>
 
-            {submitError && <p className="text-sm text-red-600">{submitError}</p>}
-            {submitSuccess && <p className="text-sm text-green-600">{submitSuccess}</p>}
+            {submitError && (
+              <p className="text-sm text-red-600">{submitError}</p>
+            )}
+            {submitSuccess && (
+              <p className="text-sm text-green-600">{submitSuccess}</p>
+            )}
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
             <Button onClick={handleSubmit} disabled={submitting}>
               {submitting ? "Creating..." : "Create Event"}
             </Button>
@@ -716,45 +825,63 @@ export function EnhancedEventCalendar({
           {selectedEventForDetails && (
             <div className="space-y-4">
               <div>
-                <h3 className="font-semibold text-lg">{selectedEventForDetails.title}</h3>
-                <p className="text-muted-foreground">{selectedEventForDetails.description}</p>
+                <h3 className="font-semibold text-lg">
+                  {selectedEventForDetails.title}
+                </h3>
+                <p className="text-muted-foreground">
+                  {selectedEventForDetails.description}
+                </p>
               </div>
-              
+
               {selectedEventForDetails.start_datetime && (
                 <div className="flex items-center gap-2">
                   <Clock className="w-4 h-4 text-muted-foreground" />
                   <div>
-                    <div>{format(parseISO(selectedEventForDetails.start_datetime), 'EEEE, MMMM d, yyyy')}</div>
-                    <div className="text-sm text-muted-foreground">
-                      {format(parseISO(selectedEventForDetails.start_datetime), 'h:mm a')}
-                      {selectedEventForDetails.end_datetime && (
-                        ` - ${format(parseISO(selectedEventForDetails.end_datetime), 'h:mm a')}`
+                    <div>
+                      {format(
+                        parseISO(selectedEventForDetails.start_datetime),
+                        "EEEE, MMMM d, yyyy"
                       )}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {format(
+                        parseISO(selectedEventForDetails.start_datetime),
+                        "h:mm a"
+                      )}
+                      {selectedEventForDetails.end_datetime &&
+                        ` - ${format(parseISO(selectedEventForDetails.end_datetime), "h:mm a")}`}
                     </div>
                   </div>
                 </div>
               )}
-              
+
               {selectedEventForDetails.venue && (
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-muted-foreground" />
                   <span>{selectedEventForDetails.venue}</span>
                 </div>
               )}
-              
+
               <div className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-muted-foreground" />
                 <span>{selectedEventForDetails.club_name}</span>
               </div>
-              
+
               <div className="flex gap-2">
-                <Badge variant="outline">{selectedEventForDetails.status}</Badge>
-                <Badge variant="secondary">{selectedEventForDetails.event_type}</Badge>
+                <Badge variant="outline">
+                  {selectedEventForDetails.status}
+                </Badge>
+                <Badge variant="secondary">
+                  {selectedEventForDetails.event_type}
+                </Badge>
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setEventDetailsDialog(false)}>
+            <Button
+              variant="ghost"
+              onClick={() => setEventDetailsDialog(false)}
+            >
               Close
             </Button>
           </DialogFooter>

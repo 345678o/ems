@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { StarMark } from "@/components/landing/HeroStar";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
@@ -26,7 +27,6 @@ import {
   UsersRound,
 } from "lucide-react";
 import {
-  ROLE_HOME,
   useUserRoleState,
   type UserRole,
 } from "@/components/discover/useUserRole";
@@ -93,10 +93,9 @@ const MAIN: Item[] = [
   },
   {
     label: "Certificates",
-    href: "/user/profile?tab=certificates",
+    href: "/certificates",
     icon: Award,
-    isActive: (p, q) =>
-      p === "/user/profile" && q.get("tab") === "certificates",
+    isActive: (p) => p.startsWith("/certificates"),
     auth: true,
   },
 ];
@@ -224,9 +223,10 @@ const ACCOUNT_HREF: Record<UserRole, string> = {
 
 const ORGANIZER: Item = {
   label: "Become an Organizer",
-  href: "/user/profile?tab=partner",
+  href: "/user/profile",
   icon: Handshake,
-  isActive: (p, q) => p === "/user/profile" && q.get("tab") === "partner",
+  // The convert action lives on the profile page.
+  isActive: () => false,
 };
 
 const NOTIFICATIONS: Item = {
@@ -352,7 +352,8 @@ export function Sidebar({
   const role: UserRole = roleState.role ?? "student";
   const roleKnown = !signedIn || roleState.status !== "loading";
   const items = NAV[role].filter((item) => !item.auth || signedIn);
-  const homeHref = signedIn ? ROLE_HOME[role] : "/discover";
+  // The brand mark always goes to the landing page, the site's front door.
+  const homeHref = "/";
   const accountHref = ACCOUNT_HREF[role];
   const accountLabel =
     role === "club"
@@ -383,12 +384,7 @@ export function Sidebar({
           aria-label="EMS.MLRIT home"
           className="flex min-w-0 items-center gap-3 rounded-lg"
         >
-          <span
-            aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-lg bg-[rgba(255,117,71,0.14)] ring-1 ring-[rgba(255,117,71,0.3)]"
-          >
-            <span className="size-2.5 rounded-full bg-[var(--dz-accent)]" />
-          </span>
+          <StarMark className="size-9 shrink-0 drop-shadow-[0_0_10px_rgba(190,120,255,0.55)]" />
           <span className="dz-sb-label truncate text-[15px] font-semibold tracking-tight">
             EMS<span className="text-faint">.MLRIT</span>
           </span>
@@ -476,7 +472,7 @@ export function Sidebar({
                   className="size-7 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--dz-accent)] text-xs font-semibold text-[#1a0d06]">
+                <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--dz-accent)] text-xs font-semibold text-[#12062b]">
                   {name[0]?.toUpperCase()}
                 </span>
               )}
@@ -497,7 +493,7 @@ export function Sidebar({
             <ActionRow
               label="Sign out"
               icon={LogOut}
-              onClick={() => signOut({ callbackUrl: "/discover" })}
+              onClick={() => signOut({ callbackUrl: "/" })}
             />
           </>
         ) : (

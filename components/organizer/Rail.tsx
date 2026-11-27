@@ -1,0 +1,146 @@
+"use client";
+
+import type React from "react";
+import Link from "next/link";
+import { signOut, useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { LogIn, LogOut } from "lucide-react";
+import { endDemo, useDemoRole } from "@/lib/demo";
+import type { LucideIcon } from "lucide-react";
+
+export type RailItem = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+  /** Link target, or… */
+  href?: string;
+  /** …a click handler (in-page sections). */
+  onClick?: () => void;
+};
+
+/**
+ * Narrow icon rail on the left (a bottom bar on phones). Labels show as
+ * tooltips, or under each icon with `labels`; the active item gets a
+ * glowing edge marker.
+ */
+export function Rail({
+  items,
+  activeId,
+  top,
+  homeHref = "/club",
+  homeLabel = "Your events",
+  profileHref = "/club/profile",
+  labels = false,
+}: {
+  items: RailItem[];
+  activeId: string;
+  /** Optional element above the nav (e.g. a back link). */
+  top?: React.ReactNode;
+  homeHref?: string;
+  homeLabel?: string;
+  profileHref?: string;
+  /** Show a small text label under each icon. */
+  labels?: boolean;
+}) {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const demoRole = useDemoRole();
+  const demo = status !== "authenticated" && demoRole !== null;
+  const name = session?.user?.name ?? (demo ? "Demo" : "Account");
+
+  return (
+    <nav
+      className={`og-rail ${labels ? "og-rail--labels" : ""}`}
+      aria-label="Main"
+    >
+      <Link href={homeHref} aria-label={homeLabel} className="og-rail-mark" />
+      {top}
+      <div className="og-rail-nav">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const current = item.id === activeId ? "page" : undefined;
+          const inner = (
+            <>
+              <Icon className="size-[18px]" aria-hidden />
+              {labels ? (
+                <span className="og-rail-label">{item.label}</span>
+              ) : (
+                <span className="og-tip">{item.label}</span>
+              )}
+            </>
+          );
+          return item.href ? (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-label={labels ? undefined : item.label}
+              aria-current={current}
+              className="og-rail-btn"
+            >
+              {inner}
+            </Link>
+          ) : (
+            <button
+              key={item.id}
+              type="button"
+              onClick={item.onClick}
+              aria-label={labels ? undefined : item.label}
+              aria-current={current}
+              className="og-rail-btn"
+            >
+              {inner}
+            </button>
+          );
+        })}
+      </div>
+      {(status === "authenticated" || demo) && (
+        <button
+          type="button"
+          onClick={() => {
+            if (demo) {
+              endDemo();
+              router.push("/welcome");
+            } else signOut({ callbackUrl: "/welcome" });
+          }}
+          aria-label={labels ? undefined : demo ? "Exit demo" : "Log out"}
+          className="og-rail-btn"
+        >
+          <LogOut className="size-[17px]" aria-hidden />
+          {labels ? (
+            <span className="og-rail-label">{demo ? "Exit" : "Log out"}</span>
+          ) : (
+            <span className="og-tip">{demo ? "Exit demo" : "Log out"}</span>
+          )}
+        </button>
+      )}
+      {status === "authenticated" || demo ? (
+        <Link
+          href={profileHref}
+          aria-label={`${name} — profile`}
+          className="og-avatar mt-1"
+          title={name}
+        >
+          {session?.user?.image ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={session.user.image} alt="" />
+          ) : (
+            name.charAt(0).toUpperCase()
+          )}
+        </Link>
+      ) : (
+        <Link
+          href="/login/student"
+          aria-label={labels ? undefined : "Log in"}
+          className="og-rail-btn"
+        >
+          <LogIn className="size-[17px]" aria-hidden />
+          {labels ? (
+            <span className="og-rail-label">Login</span>
+          ) : (
+            <span className="og-tip">Log in</span>
+          )}
+        </Link>
+      )}
+    </nav>
+  );
+}

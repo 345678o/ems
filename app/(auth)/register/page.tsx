@@ -19,6 +19,8 @@ import {
   EyeOff,
   Loader2,
 } from "lucide-react";
+import { HeroBackdrop } from "@/components/landing/HeroBackdrop";
+import { HeroStar, StarMark } from "@/components/landing/HeroStar";
 
 const ALLOWED_DOMAINS = ["gmail.com", "mlrit.ac.in"];
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -82,6 +84,7 @@ function SignInView() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<
@@ -202,10 +205,10 @@ function SignInView() {
     const err = fieldErrors[name];
     return (
       <div>
-        <label htmlFor={id} className="block text-ui font-medium text-zinc-300">
+        <label htmlFor={id} className="sr-only">
           {label}
         </label>
-        <div className="relative mt-1.5">
+        <div className="az-field">
           <input
             id={id}
             {...input}
@@ -215,17 +218,12 @@ function SignInView() {
             onInput={() =>
               err && setFieldErrors((prev) => ({ ...prev, [name]: undefined }))
             }
-            className={`dz-input h-11 w-full px-3 disabled:opacity-60 ${
-              trailing ? "pr-11" : ""
-            } ${err ? "!border-[var(--danger)]" : ""}`}
+            className={`az-input ${trailing ? "pr-11" : ""}`}
           />
           {trailing}
         </div>
         {err && (
-          <p
-            id={`${id}-error`}
-            className="mt-1.5 flex items-center gap-1.5 text-xs text-[var(--danger)]"
-          >
+          <p id={`${id}-error`} className="az-err">
             <AlertCircle className="size-3.5 shrink-0" aria-hidden />
             {err}
           </p>
@@ -235,223 +233,165 @@ function SignInView() {
   };
 
   return (
-    <div className="grid items-stretch gap-6 md:grid-cols-2">
-      {/* Image side */}
-      <section className="dz-media relative flex min-h-[520px] flex-col justify-end rounded-2xl border border-[var(--dz-border)] p-8 max-md:min-h-[300px] max-md:p-6">
-        {/* Replaceable local asset: public/events/welcome-gate.jpg */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/events/welcome-gate.jpg" alt="" />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,11,13,0.1)_0%,rgba(11,11,13,0.35)_45%,rgba(11,11,13,0.92)_100%)] max-md:bg-[linear-gradient(180deg,rgba(11,11,13,0.45)_0%,rgba(11,11,13,0.75)_40%,rgba(11,11,13,0.95)_100%)]"
-        />
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(70%_50%_at_0%_100%,rgba(255,122,80,0.28),transparent_70%)]"
-        />
-        <div className="relative max-w-[380px]">
-          <p className="flex items-center gap-2 text-ui font-medium text-zinc-200">
-            <span
-              aria-hidden
-              className="size-1.5 rounded-full bg-[var(--dz-accent)]"
-            />
-            Your campus pass
-          </p>
-          <h1 className="mt-3 text-[32px] font-semibold leading-tight tracking-[-0.02em] sm:text-[36px]">
-            Step into
-            <br />
-            what&apos;s next.
-          </h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-zinc-300">
-            One account for every club at MLRIT. Register for events in a tap
-            and keep your semester in one calendar.
-          </p>
-          <ul className="mt-5 flex flex-wrap gap-2 text-xs text-zinc-200">
-            {["Workshops", "Hackathons", "Fests", "Club meetups"].map((t) => (
-              <li
-                key={t}
-                className="rounded-full border border-[rgba(255,122,80,0.35)] bg-[rgba(255,122,80,0.12)] px-3 py-1"
+    <div className="az">
+      <HeroBackdrop />
+
+      <Link href="/" aria-label="EMS.MLRIT home" className="az-brand">
+        <StarMark className="az-brand-mark" />
+        <span>
+          EMS<span className="az-brand-dim">.MLRIT</span>
+        </span>
+      </Link>
+
+      <section className="az-card" aria-labelledby={`${ids}-title`}>
+        <HeroStar className="az-star" />
+        {sessionStatus === "authenticated" ? (
+          /* Already signed in: no form, just the way onward. */
+          <>
+            <h1 id={`${ids}-title`}>Welcome back</h1>
+            <p className="az-sub">
+              Signed in as <strong>{session?.user?.email}</strong>
+            </p>
+            <div className="mt-6 grid gap-3">
+              <Link href={continueHref} className="az-btn">
+                Continue
+                <ArrowUpRight className="size-4" aria-hidden />
+              </Link>
+              <button
+                type="button"
+                onClick={() => signOut({ callbackUrl: "/register" })}
+                className="az-btn az-ghost"
               >
-                {t}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
+                Sign out
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 id={`${ids}-title`} className="az-in">
+              {mode === "signin" ? "Sign In" : "Sign Up"}
+            </h1>
+            <p className="az-sub az-in" style={{ ["--d" as string]: 80 }}>
+              {mode === "signin"
+                ? "Your pass to every club event at MLRIT"
+                : "One account for every club at MLRIT"}
+            </p>
 
-      {/* Form side */}
-      <section className="dz-panel flex items-center justify-center p-8 shadow-[0_24px_48px_-32px_rgba(0,0,0,0.8)] max-md:p-6">
-        <div className="w-full max-w-[380px]">
-          <p className="text-ui font-medium text-zinc-400">EMS.MLRIT account</p>
-
-          {sessionStatus === "authenticated" ? (
-            /* Already signed in: no form, just the way onward. */
-            <div className="mt-2">
-              <h2 className="text-2xl font-semibold">You&apos;re signed in</h2>
-              <p className="mt-2 text-sm text-zinc-400">
-                Signed in as{" "}
-                <span className="font-medium text-zinc-200">
-                  {session?.user?.email}
-                </span>
-                .
+            {error && (
+              <p role="alert" className="az-note az-note--err">
+                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {error}
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Link href={continueHref} className="dz-btn dz-btn--primary">
-                  Continue
-                  <ArrowUpRight className="size-4" aria-hidden />
-                </Link>
+            )}
+            {status === "success" && (
+              <p role="status" className="az-note az-note--ok">
+                <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden />
+                {mode === "signin"
+                  ? "Signed in. Taking you there…"
+                  : "Account created. Taking you there…"}
+              </p>
+            )}
+
+            <form
+              onSubmit={onSubmit}
+              noValidate
+              aria-busy={busy}
+              className="az-in mt-6 space-y-4"
+              style={{ ["--d" as string]: 160 }}
+            >
+              {mode === "signup" &&
+                field("fullName", "Full name", {
+                  value: fullName,
+                  onChange: (e) => setFullName(e.target.value),
+                  type: "text",
+                  placeholder: "Full name",
+                  autoComplete: "name",
+                })}
+              {field("email", "Email", {
+                value: email,
+                onChange: (e) => setEmail(e.target.value),
+                type: "email",
+                inputMode: "email",
+                placeholder: "Email (you@mlrit.ac.in)",
+                autoComplete: "email",
+              })}
+              {field(
+                "password",
+                "Password",
+                {
+                  value: password,
+                  onChange: (e) => setPassword(e.target.value),
+                  type: showPassword ? "text" : "password",
+                  placeholder: "Password",
+                  autoComplete:
+                    mode === "signin" ? "current-password" : "new-password",
+                },
                 <button
                   type="button"
-                  onClick={() => signOut({ callbackUrl: "/register" })}
-                  className="dz-btn dz-btn--ghost"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="az-eye"
                 >
-                  Sign out
-                </button>
-              </div>
-            </div>
-          ) : (
-            <>
-              <h2 className="mt-2 text-2xl font-semibold">
-                {mode === "signin" ? "Welcome back" : "Join the community"}
-              </h2>
-
-              <div
-                role="tablist"
-                aria-label="Account action"
-                className="mt-6 flex rounded-lg border border-[var(--dz-border)] bg-[var(--dz-surface-2)] p-1 text-sm"
-              >
-                {(["signin", "signup"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    id={`${ids}-tab-${m}`}
-                    aria-selected={mode === m}
-                    aria-controls={`${ids}-form`}
-                    disabled={busy && mode !== m}
-                    onClick={() => switchMode(m)}
-                    className={`h-9 flex-1 rounded-md transition-colors ${
-                      mode === m
-                        ? "bg-[rgba(255,122,80,0.16)] font-medium text-[var(--dz-accent)] ring-1 ring-[rgba(255,122,80,0.35)]"
-                        : "text-zinc-400 hover:text-white"
-                    }`}
-                  >
-                    {m === "signin" ? "Sign in" : "Create account"}
-                  </button>
-                ))}
-              </div>
-
-              {error && (
-                <p
-                  role="alert"
-                  className="mt-4 flex items-start gap-2 rounded-lg border border-[rgba(248,113,113,0.25)] bg-[var(--destructive-soft)] px-3 py-2.5 text-ui text-[var(--danger)]"
-                >
-                  <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  {error}
-                </p>
-              )}
-              {status === "success" && (
-                <p
-                  role="status"
-                  className="mt-4 flex items-center gap-2 rounded-lg border border-[rgba(74,222,128,0.25)] bg-[var(--success-soft)] px-3 py-2.5 text-ui text-[var(--success)]"
-                >
-                  <CheckCircle2 className="size-4 shrink-0" aria-hidden />
-                  {mode === "signin"
-                    ? "Signed in. Taking you there…"
-                    : "Account created. Taking you there…"}
-                </p>
-              )}
-
-              <form
-                id={`${ids}-form`}
-                role="tabpanel"
-                aria-labelledby={`${ids}-tab-${mode}`}
-                onSubmit={onSubmit}
-                noValidate
-                aria-busy={busy}
-                className="mt-6 space-y-4"
-              >
-                {mode === "signup" &&
-                  field("fullName", "Full name", {
-                    value: fullName,
-                    onChange: (e) => setFullName(e.target.value),
-                    type: "text",
-                    placeholder: "Your name",
-                    autoComplete: "name",
-                  })}
-                {field("email", "Email", {
-                  value: email,
-                  onChange: (e) => setEmail(e.target.value),
-                  type: "email",
-                  inputMode: "email",
-                  placeholder: "you@mlrit.ac.in",
-                  autoComplete: "email",
-                })}
-                {field(
-                  "password",
-                  "Password",
-                  {
-                    value: password,
-                    onChange: (e) => setPassword(e.target.value),
-                    type: showPassword ? "text" : "password",
-                    placeholder: "••••••••",
-                    autoComplete:
-                      mode === "signin" ? "current-password" : "new-password",
-                  },
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={
-                      showPassword ? "Hide password" : "Show password"
-                    }
-                    aria-pressed={showPassword}
-                    className="absolute inset-y-0 right-0 grid w-11 place-items-center text-zinc-400 transition-colors hover:text-white"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-4" aria-hidden />
-                    ) : (
-                      <Eye className="size-4" aria-hidden />
-                    )}
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="dz-btn dz-btn--accent h-11 w-full"
-                >
-                  {status === "submitting" ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" aria-hidden />
-                      {mode === "signin" ? "Signing in…" : "Creating account…"}
-                    </>
+                  {showPassword ? (
+                    <EyeOff className="size-4" aria-hidden />
                   ) : (
-                    <>
-                      {mode === "signin" ? "Sign in" : "Create account"}
-                      <ArrowUpRight className="size-4" aria-hidden />
-                    </>
+                    <Eye className="size-4" aria-hidden />
                   )}
                 </button>
-              </form>
-
-              <p className="mt-4 text-xs text-faint">
-                {mode === "signup" ? (
-                  `Only @mlrit.ac.in or @gmail.com addresses. Passwords need ${MIN_PASSWORD}+ characters.`
-                ) : (
+              )}
+              <button type="submit" disabled={busy} className="az-btn">
+                {status === "submitting" ? (
                   <>
-                    New here?{" "}
-                    <button
-                      type="button"
-                      onClick={() => switchMode("signup")}
-                      className="font-medium text-[var(--dz-accent)] hover:underline"
-                    >
-                      Create an account
-                    </button>
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                    {mode === "signin" ? "Signing in…" : "Creating account…"}
                   </>
+                ) : mode === "signin" ? (
+                  "Login"
+                ) : (
+                  "Create account"
                 )}
+              </button>
+            </form>
+
+            {mode === "signup" && (
+              <p className="az-note az-note--info">
+                Only @mlrit.ac.in or @gmail.com addresses. Passwords need{" "}
+                {MIN_PASSWORD}+ characters.
               </p>
-            </>
-          )}
-        </div>
+            )}
+            {showForgot && mode === "signin" && (
+              <p role="status" className="az-note az-note--info">
+                Password reset isn&apos;t self-serve yet. Ask your club
+                coordinator or the EMS admin to reset it for you.
+              </p>
+            )}
+
+            <div className="az-row az-in" style={{ ["--d" as string]: 240 }}>
+              {mode === "signin" ? (
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={showForgot}
+                    onClick={() => setShowForgot((v) => !v)}
+                  >
+                    Forgot Password
+                  </button>
+                  <button type="button" onClick={() => switchMode("signup")}>
+                    Sign Up
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span>Have an account?</span>
+                  <button type="button" onClick={() => switchMode("signin")}>
+                    Sign In
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        )}
       </section>
     </div>
   );

@@ -1,18 +1,20 @@
 import type React from "react";
-import { ShowcaseFrame } from "@/components/discover/ShowcaseFrame";
 import { RoleGate } from "@/components/discover/RoleGate";
+import { ShowcaseFrame } from "@/components/discover/ShowcaseFrame";
 
-/**
- * Club workspace: the app's dark frame with the club menu. An event's own
- * workspace (/club/event/[id]) keeps its full-screen section navigation.
- */
+export const metadata = {
+  title: "Organizer — EMS.MLRIT",
+  description: "Run your club's events: registrations, sales and details.",
+};
+
+/** Club workspace in the shared app frame (event workspaces add sections). */
 export default function ClubLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <ShowcaseFrame bare="^/club/event/(?!create$)[^/]+$">
+    <ShowcaseFrame>
       <RoleGate allow={["club"]}>{children}</RoleGate>
     </ShowcaseFrame>
   );

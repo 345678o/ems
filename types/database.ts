@@ -1,6 +1,6 @@
 /**
  * Hand-written database types derived from:
- *   - supabase/migrations/create_club_event_calendar.sql
+ *   - supabase/migrations/20261123000000_base_schema.sql (source of truth)
  *   - supabase/seed.sql (INSERT column lists)
  *   - Query shapes used across the codebase
  *
@@ -23,6 +23,9 @@ export interface DbUser {
   id: UUID;
   email: string;
   full_name: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
   avatar_url: string | null;
   role?: string | null; // "user" | "club" | "admin" | "faculty"
   password_hash?: string | null; // server-only; never select client-side
@@ -43,6 +46,8 @@ export interface DbClub {
   owner_id: UUID | null;
   avatar_url: string | null;
   email?: string | null;
+  description?: string | null;
+  form_schema?: Record<string, unknown> | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }
@@ -89,6 +94,7 @@ export interface DbEvent {
   /** Human-readable date range, e.g. "September-November" */
   date_range: string | null;
   banners: EventBanners | null;
+  theme_colors?: Record<string, string> | null;
   created_at: ISODateString;
   updated_at: ISODateString;
 }

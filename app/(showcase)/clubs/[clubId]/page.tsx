@@ -83,9 +83,7 @@ export default function ClubPage() {
 
   if (isLoading || !club) {
     return (
-      <p className="py-24 text-center text-ui text-zinc-400">
-        Loading club…
-      </p>
+      <p className="py-24 text-center text-ui text-zinc-400">Loading club…</p>
     );
   }
 

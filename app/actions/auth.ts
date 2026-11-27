@@ -1,7 +1,7 @@
 "use server";
 import logger from "@/lib/logger";
 
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type UserProfile = {
   id: string;
@@ -13,7 +13,7 @@ type UserProfile = {
 export async function createOrUpdateUser(profile: UserProfile) {
   // NOTE: do not log the profile object — it contains PII (email, name, avatar).
   try {
-    const supabase = await createClient();
+    const supabase = supabaseAdmin;
 
     // Select only the columns we actually need to decide insert vs. update.
     // Avoid SELECT * to prevent accidentally reading future sensitive columns

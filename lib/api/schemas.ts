@@ -184,14 +184,21 @@ export const patchMeSchema = z.strictObject(
 export type PatchMeInput = z.infer<typeof patchMeSchema>;
 
 // ---------------------------------------------------------------------------
-// PATCH /api/partner/convert  (no body — request shape validated by session)
+// PATCH /api/partner/convert  (optional body: the club's display name)
 // ---------------------------------------------------------------------------
 
 /**
- * This route takes no request body; validation is purely session-based.
- * The schema is included for symmetry and to document that intent explicitly.
+ * Who converts is decided by the session alone. The body may only carry
+ * the club name chosen at organizer sign-up; anything else is rejected.
  */
-export const partnerConvertSchema = z.strictObject({});
+export const partnerConvertSchema = z.strictObject({
+  club_name: z
+    .string()
+    .trim()
+    .min(2, "Club name is too short")
+    .max(80)
+    .optional(),
+});
 
 export type PartnerConvertInput = z.infer<typeof partnerConvertSchema>;
 
@@ -213,3 +220,17 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+// ---------------------------------------------------------------------------
+// POST /api/events/[id]/registration  (JSON body)
+// ---------------------------------------------------------------------------
+
+export const eventRegistrationSchema = z.object({
+  /** Required when the event sells tickets; ignored otherwise. */
+  ticket_id: uuid.optional(),
+});
+
+export type EventRegistrationInput = z.infer<typeof eventRegistrationSchema>;
+
+/** Event ID from the route path. */
+export const eventIdSchema = uuid;

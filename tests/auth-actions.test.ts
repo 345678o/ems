@@ -7,9 +7,9 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// Hoist mock for @/lib/supabase/server
-vi.mock("@/lib/supabase/server", () => ({
-  createClient: vi.fn(),
+// Hoist mock for the service-role client used by the action
+vi.mock("@/lib/supabase/admin", () => ({
+  supabaseAdmin: { from: vi.fn() },
 }));
 
 // Mock @/lib/logger to silence error logs during test runs
@@ -23,7 +23,7 @@ vi.mock("@/lib/logger", () => ({
 }));
 
 import { createOrUpdateUser } from "@/app/actions/auth";
-import { createClient } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 describe("app/actions/auth.ts — createOrUpdateUser", () => {
   const profile = {
@@ -59,7 +59,7 @@ describe("app/actions/auth.ts — createOrUpdateUser", () => {
     });
 
     mockSupabase = { from: mockFrom };
-    vi.mocked(createClient).mockResolvedValue(mockSupabase as never);
+    vi.mocked(supabaseAdmin.from).mockImplementation(mockSupabase.from as never);
   });
 
   it("inserts new user successfully when user does not exist", async () => {
@@ -155,9 +155,9 @@ describe("app/actions/auth.ts — createOrUpdateUser", () => {
   });
 
   it("catches thrown exceptions and returns standardized error object", async () => {
-    vi.mocked(createClient).mockRejectedValue(
-      new Error("Supabase auth failed")
-    );
+    vi.mocked(supabaseAdmin.from).mockImplementation(() => {
+      throw new Error("Supabase auth failed");
+    });
 
     const result = await createOrUpdateUser(profile);
 

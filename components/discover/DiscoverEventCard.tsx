@@ -103,7 +103,7 @@ export function DiscoverEventCard({
         <span
           className={`mt-4 flex h-9 items-center justify-center rounded-lg text-ui font-medium transition-colors ${
             upcoming
-              ? "bg-[var(--dz-accent)] text-[#1a0d06] group-hover:bg-[#ff8f6b]"
+              ? "bg-[var(--dz-accent)] text-[#12062b] group-hover:bg-[#c79bff]"
               : "bg-white/[0.06] text-zinc-300 group-hover:bg-white/[0.1]"
           }`}
         >
